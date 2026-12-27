@@ -67,6 +67,21 @@ section{padding:72px 0}
 h2{font:700 28px/1.4 "Noto Serif KR",serif;margin:0 0 12px}
 .lead{max-width:40em;color:var(--muted);margin:0 0 32px}
 .def{max-width:44em;font-size:17px}
+.what-row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start}
+.notice{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:18px 20px}
+.notice .nh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}
+.notice .nh b{font:700 17px "Noto Serif KR",serif}
+.notice .nh a{font-size:13px;color:var(--gold-ink)}
+.notice ul{list-style:none;margin:0;padding:0}
+.notice li{border-top:1px solid var(--line)}
+.notice li:first-child{border-top:0}
+.notice li a{display:block;padding:9px 0}
+.notice li a:hover .nt{color:var(--gold-ink);text-decoration:underline}
+.notice .nt{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice .nd{display:block;font-size:13px;color:var(--muted)}
+.notice .ne{margin:6px 0 0;color:var(--muted);font-size:14px}
+.nt-mo{display:none}
+@media(max-width:860px){.what-row{display:block}.nt-pc{display:none}.nt-mo{display:block;padding-top:20px;padding-bottom:4px}}
 .def b{color:var(--gold-ink)}
 .one{text-wrap:pretty}
 .alt{background:var(--surface);border-block:1px solid var(--line)}
@@ -164,15 +179,20 @@ footer .links{gap:12px 20px}
 <div class="cta"><a class="btn" href="#find">봉사활동 찾기</a><a class="btn ghost" href="#what">자원봉사란?</a><a class="btn ghost" href="#video">홍보영상</a><a class="btn ghost" href="#quiz">퀴즈게임</a></div>
 </div></div>
 
+<div class="wrap nt-mo"><aside class="notice" aria-label="최신 공지사항"></aside></div>
+
 <div class="wrap info">
 <div><h3>자발</h3><p>스스로 선택해서</p></div>
 <div><h3>자주</h3><p>내 뜻으로 나서서</p></div>
 <div><h3>자유의지</h3><p>대가 없이 나눕니다</p></div>
 </div>
 
-<section id="what"><div class="wrap">
+<section id="what"><div class="wrap what-row">
+<div>
 <h2>자원봉사란?</h2>
 <p class="def">자원봉사는 자발, 자주, 자유의지라는 뜻의 라틴어 <b>voluntas</b>에서 유래했습니다. 자원봉사활동(Voluntarism)이란 개인 및 단체가 자발적으로 참여해, 대가 없이 도움이 필요한 이웃과 사회에 시간과 재능을 제공하며 사회문제 해결과 사회공익에 기여하는 것을 말합니다. 이런 활동을 실천하는 사람을 <b>자원봉사자(Volunteer)</b>라고 합니다.</p>
+</div>
+<aside class="notice nt-pc" aria-label="최신 공지사항"></aside>
 </div></section>
 
 <section class="alt" id="effect"><div class="wrap">
@@ -288,6 +308,31 @@ VIDEOS.slice().reverse().forEach(addVideo);
 // 게시판(글쓰기 화면)에서 유튜브 주소를 넣어 올린 글을 목록 맨 아래에 이어 붙인다
 try{if(window.SB&&window.fetch)fetch(SB.url+"/rest/v1/volunteer_posts?select=title,video_url,published_on&video_url=neq.&order=published_on.asc,created_at.asc",{headers:{apikey:SB.key}})
  .then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(r){addVideo({title:r.title,url:r.video_url,date:r.published_on.replace(/-/g,".")})})}).catch(function(){})}catch(e){}
+// 첫 화면의 최신 공지사항 3개 (컴퓨터: 자원봉사란 오른쪽, 휴대폰: 맨 위 큰 그림 바로 아래)
+(function(){
+ var boxes=document.querySelectorAll(".notice");if(!boxes.length)return;
+ function draw(rows,failed){
+  Array.prototype.forEach.call(boxes,function(box){
+   box.textContent="";
+   var h=document.createElement("div");h.className="nh";
+   var t=document.createElement("b");t.textContent="공지사항";var m=document.createElement("a");m.href="board.html";m.textContent="더보기 ›";
+   h.appendChild(t);h.appendChild(m);box.appendChild(h);
+   if(!rows||!rows.length){var e=document.createElement("p");e.className="ne";e.textContent=failed?"공지를 불러오지 못했어요.":"아직 공지가 없어요.";box.appendChild(e);return}
+   var ul=document.createElement("ul");
+   rows.forEach(function(r){
+    var li=document.createElement("li"),a=document.createElement("a"),n=document.createElement("span"),d=document.createElement("span");
+    a.href="board.html#"+encodeURIComponent(r.id);n.className="nt";n.textContent=r.title;d.className="nd";d.textContent=r.published_on.replace(/-/g,".");
+    a.appendChild(n);a.appendChild(d);li.appendChild(a);ul.appendChild(li);
+   });
+   box.appendChild(ul);
+  });
+ }
+ draw(null);
+ try{if(!window.SB||!window.fetch)return;
+  fetch(SB.url+"/rest/v1/volunteer_posts?select=id,title,published_on&video_url=eq.&order=published_on.desc,created_at.desc&limit=3",{headers:{apikey:SB.key}})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){draw(rows)}).catch(function(){draw(null,true)});
+ }catch(e){}
+})();
 var i=0,score=0,streak=0,miss=[],done=false;
 function show(id){["qs","qp","qe"].forEach(function(s){$(s).hidden=s!==id});$("quiz").scrollIntoView({behavior:"smooth",block:"start"})}
 function hud(){$("qh").textContent=(i+1)+" / "+Q.length+" · 점수 "+score+" · 연속 "+streak}
