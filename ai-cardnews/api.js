@@ -31,7 +31,8 @@ const API = (() => {
   return {
     ready: !!(url && key),
     loggedIn: () => !!ses,
-    img: p => `${url}/storage/v1/object/public/cards/${p}`,
+    // img/ 로 시작하면 이 홈페이지 폴더(GitHub)에 있는 이미지
+    img: p => p.startsWith('img/') ? p : `${url}/storage/v1/object/public/cards/${p}`,
     list: () => call(Q),
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),
@@ -42,7 +43,7 @@ const API = (() => {
     save: async (p, id) => one(await authed('/rest/v1/posts' + (id ? '?id=eq.' + id : ''), { method: id ? 'PATCH' : 'POST', body: p, headers: { Prefer: 'return=representation' } })),
     remove: async id => one(await authed('/rest/v1/posts?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     upload: async blob => { const n = crypto.randomUUID() + '.jpg'; await authed('/storage/v1/object/cards/' + n, { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=31536000' } }); return n; },
-    dropImages: names => names.length ? authed('/storage/v1/object/cards', { method: 'DELETE', body: { prefixes: names } }) : null
+    dropImages: names => (names = names.filter(n => !n.startsWith('img/'))).length ? authed('/storage/v1/object/cards', { method: 'DELETE', body: { prefixes: names } }) : null
   };
 })();
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
