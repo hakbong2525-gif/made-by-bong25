@@ -1,6 +1,7 @@
 /* 자원봉사 안내 게시판: 본 홈페이지(크림색 바탕, 짙은 갈색, 겨자색)에 맞춘 모양 */
 :root { --bg: #f8f6f1; --ink: #2b2724; --soft: #6b645d; --dark: #35302b; --gold: #e6a800; --line: #e3ded4; --card: #fff; --bad: #b3261e; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break: keep-all; }
 a { color: inherit; }
 h1, h2, h3 { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; line-height: 1.35; margin: 0; }
