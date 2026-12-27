@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 하루 한 장</title>
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
-<link rel="stylesheet" href="style.css?v=20261228c">
+<link rel="stylesheet" href="style.css?v=20261228d">
 </head>
 <body>
 <div class="wrap">
@@ -29,8 +29,8 @@
 <p class="hint">가입 없이 남길 수 있어요. 한 사람이 하루 5개까지 남길 수 있어요.</p>
 <div class="acts"><button class="main" id="cs">댓글 남기기</button></div><p class="msg" id="cm" role="status"></p></form></section></div>
 </dialog>
-<script src="config.js?v=20261228c"></script>
-<script src="api.js?v=20261228c"></script>
+<script src="config.js?v=20261228d"></script>
+<script src="api.js?v=20261228d"></script>
 <script>
 const $ = i => document.getElementById(i);
 let posts = [], pick = '';
@@ -94,6 +94,7 @@ $('cf').onsubmit = async e => {
   if (!posts.length) return say('첫 카드뉴스를 준비하고 있어요.', '곧 하루에 한 편씩 올라옵니다.');
   say(); draw(); show();
 })();
+try { showStats(); } catch (e) {}
 </script>
 </body>
 </html>

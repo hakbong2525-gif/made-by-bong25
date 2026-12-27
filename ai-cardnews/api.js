@@ -39,6 +39,7 @@ const API = (() => {
     // 방문 수 세기: 언제, 어느 페이지인지와 브라우저마다 붙인 이름 없는 번호만 남긴다 (IP는 남기지 않음)
     visit: () => fetch(url + '/rest/v1/visits', { method: 'POST', keepalive: true, headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ path: location.pathname.slice(0, 200), visitor: vid() }) }).catch(() => {}),
     // 댓글과 문의: 가입 없이 별명만. 브라우저 번호로 하루 개수만 센다
+    stats: () => call('/rest/v1/rpc/visit_stats', { method: 'POST', body: { site: 'ai-cardnews' } }),
     comments: id => call('/rest/v1/comments?select=id,nickname,body,created_at&order=created_at.asc&post_id=eq.' + encodeURIComponent(id)),
     addComment: (post_id, nickname, body) => call('/rest/v1/comments', { method: 'POST', body: { post_id, nickname, body, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
     addInquiry: (nickname, body, secret) => call('/rest/v1/inquiries', { method: 'POST', body: { nickname, body, secret, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
@@ -70,3 +71,11 @@ function leaf(iso) {
 const when = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 // 남기기가 막혔을 때 쉬운 말로
 const writeErr = (e, n) => e.status === 401 || e.status === 403 || /row-level security/i.test(e.message) ? `오늘은 더 남길 수 없어요. 하루 ${n}개까지예요.` : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : '남기지 못했어요. 잠시 뒤에 다시 해 주세요.';
+
+// 아래쪽 방문자 수 (오늘 · 전체, 사람 수)
+function showStats() {
+  const f = document.querySelector('footer'); if (!f || !API.ready || !API.stats) return;
+  API.stats().then(r => { const x = Array.isArray(r) ? r[0] : r; if (!x) return;
+    const p = document.createElement('p'); p.className = 'stats'; p.textContent = '방문자 오늘 ' + Number(x.today).toLocaleString('ko-KR') + ' · 전체 ' + Number(x.total).toLocaleString('ko-KR'); f.appendChild(p);
+  }).catch(() => {});
+}
