@@ -1,4 +1,4 @@
-// 자원봉사 게시판: Supabase와 주고받는 부분
+// 자원봉사 안내 공지사항: Supabase와 주고받는 부분
 const API = (() => {
   const { url, key } = window.SB, KEEP = 'volunteer-board-login', T = '/rest/v1/volunteer_posts';
   let ses = null;
@@ -32,7 +32,7 @@ const API = (() => {
     ready: !!(url && key),
     loggedIn: () => !!ses,
     img: p => `${url}/storage/v1/object/public/cards/${p}`,
-    // 유튜브 주소가 있는 글은 봉사 게시판이 아니라 첫 화면 홍보영상 게시판에만 보인다
+    // 유튜브 주소가 있는 글은 공지사항이 아니라 첫 화면 홍보영상 게시판에만 보인다
     list: () => call(Q + '&video_url=eq.'),
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),

@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>봉사 게시판 – 자원봉사 안내</title>
-<meta name="description" content="자원봉사 소식과 공지, 봉사 모집 안내를 올리는 게시판입니다.">
+<title>공지사항 – 자원봉사 안내</title>
+<meta name="description" content="자원봉사 안내 홈페이지의 공지사항과 봉사 소식을 올립니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=20261228e">
+<link rel="stylesheet" href="board.css?v=20261228f">
 </head>
 <body>
 <header class="top"><div class="in">
 <a class="brand" href="./">made by BONG25</a>
-<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html" aria-current="page">봉사 게시판</a></nav>
+<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html" aria-current="page">공지사항</a></nav>
 </div></header>
-<section class="hero"><div class="in"><h1>봉사 게시판</h1><p>봉사 소식과 공지, 함께할 봉사 모집 안내를 올립니다.</p></div></section>
+<section class="hero"><div class="in"><h1>공지사항</h1><p>자원봉사 안내의 공지와 봉사 소식, 모집 안내를 올립니다.</p></div></section>
 <main>
 <div class="chips" id="chips" hidden></div>
 <ul class="list" id="list"></ul>
@@ -26,8 +26,8 @@
 <span class="cat" id="vc"></span><h2 id="vt"></h2><p class="meta" id="vd"></p>
 <div class="video" id="vv"></div><div class="body" id="vb"></div><div id="vi"></div>
 </div></dialog>
-<script src="config.js?v=20261228e"></script>
-<script src="board-api.js?v=20261228e"></script>
+<script src="config.js?v=20261228f"></script>
+<script src="board-api.js?v=20261228f"></script>
 <script>
 const $ = i => document.getElementById(i);
 let posts = [], pick = '';
@@ -61,7 +61,7 @@ addEventListener('hashchange', show);
 (async () => {
   if (!API.ready) return say('게시판을 준비하고 있어요.');
   try { posts = await API.list(); } catch (e) { return say('게시글을 불러오지 못했어요.', '잠시 뒤에 새로고침해 주세요.'); }
-  if (!posts.length) return say('아직 올라온 글이 없어요.', '곧 봉사 소식을 전해 드릴게요.');
+  if (!posts.length) return say('아직 올라온 공지가 없어요.', '곧 소식을 전해 드릴게요.');
   draw(); show();
 })();
 </script>
