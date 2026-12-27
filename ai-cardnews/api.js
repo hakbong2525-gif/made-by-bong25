@@ -41,7 +41,6 @@ const API = (() => {
     // 댓글과 문의: 가입 없이 별명만. 브라우저 번호로 하루 개수만 센다
     comments: id => call('/rest/v1/comments?select=id,nickname,body,created_at&order=created_at.asc&post_id=eq.' + encodeURIComponent(id)),
     addComment: (post_id, nickname, body) => call('/rest/v1/comments', { method: 'POST', body: { post_id, nickname, body, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
-    inquiries: () => call('/rest/v1/inquiries?select=id,nickname,body,secret,created_at&order=created_at.desc&limit=100'),
     addInquiry: (nickname, body, secret) => call('/rest/v1/inquiries', { method: 'POST', body: { nickname, body, secret, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
     allComments: () => authed('/rest/v1/comments?select=id,nickname,body,created_at,posts(title)&order=created_at.desc&limit=200'),
     allInquiries: () => authed('/rest/v1/inquiries?select=id,nickname,body,secret,created_at&order=created_at.desc&limit=200'),
