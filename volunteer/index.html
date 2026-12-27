@@ -108,6 +108,8 @@ footer p{margin:0;opacity:.8}
 [hidden]{display:none!important}
 .player{aspect-ratio:16/9;width:100%;max-width:860px;background:#12110f;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#b0a999;padding:20px}
 .player iframe{width:100%;height:100%;border:0;display:block}
+@supports not (aspect-ratio:16/9){.player{height:56vw;max-height:484px}}
+.vlink{max-width:860px;margin:8px 0 0;text-align:right;font-size:14px}.vlink a{color:var(--gold-ink);text-decoration:underline}
 .board{max-width:860px;border-top:2px solid var(--gold);margin:28px 0 0;padding:0;list-style:none}
 .board li{border-bottom:1px solid var(--line)}
 .board button{display:grid;grid-template-columns:48px 1fr 100px;gap:12px;width:100%;padding:14px 8px;font:inherit;color:var(--ink);background:none;border:0;text-align:left;cursor:pointer;align-items:center}
@@ -217,6 +219,7 @@ footer .links{gap:12px 20px}
 <h2>홍보영상 게시판</h2>
 <p class="lead">영상을 골라 바로 시청해 보세요.</p>
 <div class="player" id="player">아래 목록에서 영상을 선택하세요.</div>
+<p class="vlink"><a id="vlink" href="#" target="_blank" rel="noopener" hidden>영상이 안 나오면 유튜브에서 보기 ↗</a></p>
 <ul class="board" id="vlist" aria-label="홍보영상 목록"></ul>
 </div></section>
 
@@ -236,6 +239,7 @@ footer .links{gap:12px 20px}
 <div class="links"><a href="#">개인정보처리방침</a><a href="#">CCTV 설치 안내</a><a href="#">찾아오시는 길</a><a href="#">사이트맵</a></div>
 <p>제작 클로드 AI · 제작자 전학봉</p>
 </div></footer>
+<script src="config.js?v=20261228d"></script>
 <script>
 var VIDEOS=[
 {title:"세상을 바꾸는 7가지 방법",url:"https://www.youtube.com/watch?v=HYp9KzDgR60",date:"2026.12.12"},
@@ -260,21 +264,29 @@ function $(id){return document.getElementById(id)}
 function vid(u){try{var x=new URL(u),h=x.hostname.replace(/^www\.|^m\./,""),id="";
  if(h==="youtu.be")id=x.pathname.slice(1);else if(h==="youtube.com")id=x.searchParams.get("v")||"";
  return /^[\w-]{11}$/.test(id)?id:""}catch(e){return ""}}
-var ul=$("vlist");
-VIDEOS.slice().reverse().forEach(function(v,n){
- var li=document.createElement("li"),b=document.createElement("button");
+var ul=$("vlist"),items=[];
+// 영상 하나를 목록 맨 아래에 붙인다 (게시판에서 올린 영상도 같은 방법으로 붙는다)
+function addVideo(v){
+ var n=items.length,li=document.createElement("li"),b=document.createElement("button");
  [n+1,v.title,v.date].forEach(function(t,k){var p=document.createElement("span");p.textContent=t;if(k===1)p.className="t";if(k===2)p.className="d";b.appendChild(p)});
- li.appendChild(b);ul.appendChild(li);
- b.addEventListener("click",function(){
-  var id=vid(v.url);if(!id)return;
-  Array.prototype.forEach.call(ul.children,function(c){c.classList.remove("on")});li.classList.add("on");
-  var p=$("player");p.textContent="";
-  var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?rel=0";f.title=v.title;
-  f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
-  f.setAttribute("allowfullscreen","");f.referrerPolicy="strict-origin-when-cross-origin";p.appendChild(f);
-  p.scrollIntoView({behavior:"smooth",block:"center"});
- });
-});
+ li.appendChild(b);ul.appendChild(li);items.push({v:v,li:li});
+ b.addEventListener("click",function(){play(n,true)});
+}
+function play(n,scroll){
+ var it=items[n];if(!it)return;var v=it.v,id=vid(v.url),p=$("player"),lk=$("vlink");
+ Array.prototype.forEach.call(ul.children,function(c){c.classList.remove("on")});it.li.classList.add("on");
+ p.textContent="";
+ if(!id){p.textContent="이 영상 주소를 열 수 없어요.";lk.hidden=true;return}
+ var f=document.createElement("iframe");f.src="https://www.youtube.com/embed/"+id+"?rel=0&playsinline=1";f.title=v.title;
+ f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+ f.setAttribute("allowfullscreen","");f.referrerPolicy="strict-origin-when-cross-origin";p.appendChild(f);
+ lk.href="https://www.youtube.com/watch?v="+id;lk.hidden=false;
+ if(scroll)p.scrollIntoView({behavior:"smooth",block:"center"});
+}
+VIDEOS.slice().reverse().forEach(addVideo);
+// 게시판(글쓰기 화면)에서 유튜브 주소를 넣어 올린 글을 목록 맨 아래에 이어 붙인다
+try{if(window.SB&&window.fetch)fetch(SB.url+"/rest/v1/volunteer_posts?select=title,video_url,published_on&video_url=neq.&order=published_on.asc,created_at.asc",{headers:{apikey:SB.key}})
+ .then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(r){addVideo({title:r.title,url:r.video_url,date:r.published_on.replace(/-/g,".")})})}).catch(function(){})}catch(e){}
 var i=0,score=0,streak=0,miss=[],done=false;
 function show(id){["qs","qp","qe"].forEach(function(s){$(s).hidden=s!==id});$("quiz").scrollIntoView({behavior:"smooth",block:"start"})}
 function hud(){$("qh").textContent=(i+1)+" / "+Q.length+" · 점수 "+score+" · 연속 "+streak}
@@ -308,7 +320,8 @@ function route(h){
  if(typeof h!=="string")h=location.hash.slice(1);
  var v=(h==="video"||h==="quiz")?h:"main";
  document.body.setAttribute("data-view",v);
- if(v!=="video"){var pl=$("player");if(pl.querySelector("iframe")){pl.textContent="아래 목록에서 영상을 선택하세요.";Array.prototype.forEach.call(ul.children,function(c){c.classList.remove("on")})}}
+ if(v!=="video"){var pl=$("player");if(pl.querySelector("iframe")){pl.textContent="아래 목록에서 영상을 선택하세요.";$("vlink").hidden=true;Array.prototype.forEach.call(ul.children,function(c){c.classList.remove("on")})}}
+ else if(!$("player").querySelector("iframe"))play(0,false);
  var el=v==="main"&&h?document.getElementById(h):null;
  if(el)el.scrollIntoView();else window.scrollTo({top:0,behavior:"auto"});
 }

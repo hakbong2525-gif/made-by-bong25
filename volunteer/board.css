@@ -67,3 +67,6 @@ textarea { min-height: 220px; resize: vertical; }
 .rows small.wait { color: var(--gold-ink); font-weight: 700; }
 .rows button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .top nav a { margin: 0 14px 0 0; } .list .th { flex-basis: 64px; height: 52px; } .read { padding: 20px; } }
+.read .video { aspect-ratio: 16 / 9; margin-top: 18px; background: #12110f; border-radius: 8px; overflow: hidden; }
+.read .video:empty { display: none; }
+.read .video iframe { width: 100%; height: 100%; border: 0; display: block; }

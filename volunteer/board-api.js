@@ -49,3 +49,5 @@ const API = (() => {
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const dot = iso => iso.replaceAll('-', '.');
+// 유튜브 주소에서 영상 번호(11자)를 꺼낸다. 아니면 빈 글자
+const ytId = u => { try { const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./, ''); let id = ''; if (h === 'youtu.be') id = x.pathname.slice(1); else if (h === 'youtube.com') id = x.searchParams.get('v') || (x.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1] || ''; return /^[\w-]{11}$/.test(id) ? id : ''; } catch (e) { return ''; } };

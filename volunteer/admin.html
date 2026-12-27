@@ -7,7 +7,7 @@
 <title>글쓰기 – 봉사 게시판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=20261228c">
+<link rel="stylesheet" href="board.css?v=20261228d">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -36,6 +36,8 @@
 <div class="two"><div><label for="ca">분류</label><input id="ca" list="cl" maxlength="20" placeholder="예: 공지"><datalist id="cl"><option>공지</option><option>봉사 소식</option><option>봉사 모집</option><option>후기</option></datalist></div>
 <div><label for="da">공개 날짜</label><input id="da" type="date" required></div></div>
 <p class="hint">앞날을 고르면 그날이 될 때까지 게시판에 보이지 않아요.</p>
+<label for="yt">유튜브 주소 (선택)</label><input id="yt" type="url" maxlength="200" placeholder="https://www.youtube.com/watch?v=...">
+<p class="hint">유튜브 주소를 넣으면 첫 화면 홍보영상 게시판 맨 아래에도 이 글 제목으로 올라가요.</p>
 <label for="bo">내용</label><textarea id="bo" maxlength="10000"></textarea>
 <label for="files">사진 (선택, 10장까지)</label><input id="files" type="file" accept="image/*" multiple>
 <p class="hint">사진은 자동으로 줄여서 올려요. 얼굴이 나온 사진은 그분께 허락을 받고 올려 주세요.</p>
@@ -48,8 +50,8 @@
 </div>
 </main>
 <footer><div class="in"><span>봉사 게시판 관리</span><a href="board.html">게시판 보기</a></div></footer>
-<script src="config.js?v=20261228c"></script>
-<script src="board-api.js?v=20261228c"></script>
+<script src="config.js?v=20261228d"></script>
+<script src="board-api.js?v=20261228d"></script>
 <script>
 const $ = i => document.getElementById(i);
 const MAX = 10;
@@ -87,11 +89,13 @@ $('cc').onclick = () => { if (!busy) { reset(); msg('fm', ''); } };
 $('form').oninput = () => { dirty = true; };
 $('form').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
+  const yv = $('yt').value.trim();
+  if (yv && !ytId(yv)) return msg('fm', '유튜브 영상 주소를 확인해 주세요. 예: https://www.youtube.com/watch?v=...', true);
   busy = true; $('sv').disabled = true;
   try {
     for (let i = 0; i < items.length; i++) if (!items[i].name) { msg('fm', `사진을 올리는 중이에요 (${i + 1}/${items.length})`); items[i].name = await API.upload(items[i].blob); }
     const names = items.map(i => i.name), old = editing, day = $('da').value;
-    await API.save({ title: $('ti').value.trim(), category: $('ca').value.trim(), body: $('bo').value.trim(), images: names, published_on: day }, old && old.id);
+    await API.save({ title: $('ti').value.trim(), category: $('ca').value.trim(), body: $('bo').value.trim(), video_url: $('yt').value.trim(), images: names, published_on: day }, old && old.id);
     if (old) try { await API.dropImages(old.images.filter(n => !names.includes(n))); } catch (x) {}
     reset(); msg('fm', day > today() ? `저장했어요. ${day}에 공개돼요.` : '저장했어요. 게시판에 바로 보여요.'); await rows();
   } catch (x) { msg('fm', '저장하지 못했어요. ' + why(x), true); }
@@ -100,12 +104,12 @@ $('form').onsubmit = async e => {
 async function rows() {
   let list; try { list = await API.listAll(); } catch (x) { return $('rows').replaceChildren(el('li', { textContent: '목록을 불러오지 못했어요. ' + why(x) })); }
   $('rows').replaceChildren(...(list.length ? list.map(p => el('li', {},
-    el('span', { className: 't' }, (p.category ? `[${p.category}] ` : '') + p.title, el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),
+    el('span', { className: 't' }, (p.category ? `[${p.category}] ` : '') + p.title + (p.video_url ? ' (영상)' : ''), el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),
     el('button', { textContent: '고치기', onclick: () => edit(p) }), el('button', { textContent: '삭제', onclick: () => del(p) }))) : [el('li', { textContent: '아직 올린 글이 없어요.' })]));
 }
 function edit(p) {
   if (busy || (dirty && !confirm('쓰던 내용이 사라져요. 계속할까요?'))) return;
-  reset(); editing = p; items = p.images.map(name => ({ name })); $('ti').value = p.title; $('ca').value = p.category; $('bo').value = p.body; $('da').value = p.published_on;
+  reset(); editing = p; items = p.images.map(name => ({ name })); $('ti').value = p.title; $('ca').value = p.category; $('bo').value = p.body; $('yt').value = p.video_url || ''; $('da').value = p.published_on;
   $('ft').textContent = '글 고치기'; $('cc').hidden = false; msg('fm', ''); thumbs(); $('ft').scrollIntoView();
 }
 async function del(p) {

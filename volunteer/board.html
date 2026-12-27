@@ -7,7 +7,7 @@
 <meta name="description" content="자원봉사 소식과 공지, 봉사 모집 안내를 올리는 게시판입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=20261228c">
+<link rel="stylesheet" href="board.css?v=20261228d">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -24,10 +24,10 @@
 <dialog id="view" aria-labelledby="vt"><div class="read">
 <div class="bar"><button class="plain" id="close">닫기</button></div>
 <span class="cat" id="vc"></span><h2 id="vt"></h2><p class="meta" id="vd"></p>
-<div class="body" id="vb"></div><div id="vi"></div>
+<div class="video" id="vv"></div><div class="body" id="vb"></div><div id="vi"></div>
 </div></dialog>
-<script src="config.js?v=20261228c"></script>
-<script src="board-api.js?v=20261228c"></script>
+<script src="config.js?v=20261228d"></script>
+<script src="board-api.js?v=20261228d"></script>
 <script>
 const $ = i => document.getElementById(i);
 let posts = [], pick = '';
@@ -37,7 +37,7 @@ function draw() {
   $('list').replaceChildren(...list.map(p => el('li', {}, el('button', { onclick: () => { location.hash = p.id; } },
     p.images[0] ? el('span', { className: 'th', style: `background-image:url("${API.img(p.images[0])}")` }) : null,
     el('span', { className: 'tx' }, el('h3', {}, p.category ? el('span', { className: 'cat', textContent: p.category }) : null, p.title),
-      el('span', { className: 'meta', textContent: dot(p.published_on) + (p.images.length ? ` · 사진 ${p.images.length}장` : '') }))))));
+      el('span', { className: 'meta', textContent: dot(p.published_on) + (p.video_url ? ' · 영상' : '') + (p.images.length ? ` · 사진 ${p.images.length}장` : '') }))))));
   const cats = [...new Set(posts.map(p => p.category).filter(Boolean))];
   $('chips').hidden = cats.length < 2;
   $('chips').replaceChildren(...['', ...cats].map(c => { const b = el('button', { textContent: c || '전체', onclick: () => { pick = c; draw(); } }); b.setAttribute('aria-pressed', pick === c); return b; }));
@@ -48,13 +48,15 @@ function show() {
   if (!p) { if ($('view').open) $('view').close(); return; }
   $('vc').textContent = p.category; $('vc').hidden = !p.category; $('vt').textContent = p.title; $('vd').textContent = dot(p.published_on);
   $('vb').textContent = p.body;
+  const yt = ytId(p.video_url);
+  $('vv').replaceChildren(...(yt ? [el('iframe', { src: `https://www.youtube.com/embed/${yt}?rel=0&playsinline=1`, title: p.title, allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' })] : []));
   $('vi').replaceChildren(...p.images.map((n, i) => el('img', { src: API.img(n), alt: `${p.title} 사진 ${i + 1}`, loading: 'lazy' })));
   if (!$('view').open) $('view').showModal();
   $('view').scrollTop = 0;
 }
 $('close').onclick = () => $('view').close();
 $('view').onclick = e => { if (e.target === $('view')) $('view').close(); };
-$('view').onclose = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+$('view').onclose = () => { $('vv').replaceChildren(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
 addEventListener('hashchange', show);
 (async () => {
   if (!API.ready) return say('게시판을 준비하고 있어요.');
