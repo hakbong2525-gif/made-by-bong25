@@ -16,7 +16,14 @@
 <h2>로그인</h2>
 <label for="em">이메일</label><input id="em" type="email" autocomplete="username" required>
 <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
-<div class="acts"><button class="main">로그인</button></div><p class="msg" id="lm" role="status"></p>
+<label class="check"><input type="checkbox" data-show="pw"> 비밀번호 보기</label>
+<div class="acts"><button class="main">로그인</button><button type="button" id="fg">비밀번호를 잊었어요</button></div><p class="msg" id="lm" role="status"></p>
+</form>
+<form class="panel" id="reset" hidden>
+<h2>새 비밀번호 정하기</h2>
+<label for="np">새 비밀번호 (8자 이상)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+<label class="check"><input type="checkbox" data-show="np"> 비밀번호 보기</label>
+<div class="acts"><button class="main">이 비밀번호로 정하기</button></div><p class="msg" id="rm" role="status"></p>
 </form>
 <div id="work" hidden>
 <form class="panel" id="form">
@@ -42,9 +49,9 @@
 <script src="api.js"></script>
 <script>
 const $ = i => document.getElementById(i);
-let items = [], editing = null, busy = false, dirty = false;
+let resetting = false, items = [], editing = null, busy = false, dirty = false;
 const msg = (i, t, bad) => { $(i).textContent = t; $(i).classList.toggle('bad', !!bad); };
-function screen() { $('off').hidden = API.ready; $('login').hidden = !API.ready || API.loggedIn(); $('work').hidden = !API.ready || !API.loggedIn(); }
+function screen() { $('off').hidden = API.ready; $('reset').hidden = !resetting; $('login').hidden = resetting || !API.ready || API.loggedIn(); $('work').hidden = resetting || !API.ready || !API.loggedIn(); }
 const why = e => { if (!API.loggedIn()) { screen(); msg('lm', '로그인이 끝났어요. 다시 로그인해 주세요.', true); } return e.status ? e.message : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : e.message; };
 // 인스타 카드 크기에 맞게 줄여서 저장 공간을 아낀다
 async function shrink(file) {
@@ -108,9 +115,25 @@ $('login').onsubmit = async e => {
   try { await API.login($('em').value.trim(), $('pw').value); $('pw').value = ''; msg('lm', ''); screen(); rows(); }
   catch (x) { msg('lm', x.status === 400 ? '이메일이나 비밀번호가 맞지 않아요.' : '로그인하지 못했어요. ' + why(x), true); }
 };
+document.querySelectorAll('[data-show]').forEach(c => { c.onchange = () => { $(c.dataset.show).type = c.checked ? 'text' : 'password'; }; });
+$('fg').onclick = async () => {
+  const em = $('em').value.trim(); if (!em) { $('em').focus(); return msg('lm', '위에 이메일을 먼저 적어 주세요.', true); }
+  msg('lm', '메일을 보내는 중이에요.');
+  try { await API.recover(em); msg('lm', '메일을 보냈어요. 메일에 있는 링크를 누르면 새 비밀번호를 정할 수 있어요.'); }
+  catch (x) { msg('lm', x.status === 429 ? '메일을 너무 자주 보냈어요. 한 시간 뒤에 다시 해 주세요.' : '메일을 보내지 못했어요. ' + why(x), true); }
+};
+$('reset').onsubmit = async e => {
+  e.preventDefault(); msg('rm', '바꾸는 중이에요.');
+  try { await API.setPassword($('np').value); $('np').value = ''; resetting = false; screen(); msg('fm', '새 비밀번호로 바꿨어요. 이제 글을 쓸 수 있어요.'); rows(); }
+  catch (x) { msg('rm', API.loggedIn() ? '바꾸지 못했어요. ' + x.message : '링크 시간이 지났어요. 새로고침해서 메일을 다시 받아 주세요.', true); }
+};
+// 비밀번호 재설정 메일의 링크로 들어왔을 때
+const back = new URLSearchParams(location.hash.slice(1));
+if (back.has('access_token') || back.has('error')) history.replaceState(null, '', location.pathname);
+if (API.ready && back.get('type') === 'recovery' && back.get('access_token')) { API.adopt(back); resetting = true; }
 $('lo').onclick = async () => { if (dirty && !confirm('쓰던 내용이 사라져요. 로그아웃할까요?')) return; await API.logout(); reset(); screen(); };
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
-reset(); screen(); if (API.ready && API.loggedIn()) rows();
+reset(); screen(); if (back.has('error')) msg('lm', '메일 링크가 만료됐거나 이미 쓴 링크예요. 다시 받아 주세요.', true); if (API.ready && API.loggedIn() && !resetting) rows();
 </script>
 </body>
 </html>

@@ -75,3 +75,4 @@ textarea{min-height:130px;resize:vertical}
 @media(max-width:640px){.latest{grid-template-columns:1fr}.latest .leaf b{font-size:84px}.two{grid-template-columns:1fr}
 .grid{grid-template-columns:1fr 1fr;gap:16px 12px}.card .row{flex-direction:column;gap:8px}.card .leaf{flex:none;flex-direction:row;gap:6px;align-items:baseline;border-top-width:4px;width:100%}.card .leaf b{font-size:26px}.card h3{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.slides{scroll-behavior:smooth}}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px;margin:6px 0 0}.check input{width:20px;height:20px;margin:0}
