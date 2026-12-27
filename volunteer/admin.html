@@ -7,7 +7,7 @@
 <title>글쓰기 – 봉사 게시판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=20261228d">
+<link rel="stylesheet" href="board.css?v=20261228e">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -37,7 +37,7 @@
 <div><label for="da">공개 날짜</label><input id="da" type="date" required></div></div>
 <p class="hint">앞날을 고르면 그날이 될 때까지 게시판에 보이지 않아요.</p>
 <label for="yt">유튜브 주소 (선택)</label><input id="yt" type="url" maxlength="200" placeholder="https://www.youtube.com/watch?v=...">
-<p class="hint">유튜브 주소를 넣으면 첫 화면 홍보영상 게시판 맨 아래에도 이 글 제목으로 올라가요.</p>
+<p class="hint">유튜브 주소를 넣으면 봉사 게시판이 아니라 첫 화면 홍보영상 게시판 맨 아래에 이 글 제목으로 올라가요.</p>
 <label for="bo">내용</label><textarea id="bo" maxlength="10000"></textarea>
 <label for="files">사진 (선택, 10장까지)</label><input id="files" type="file" accept="image/*" multiple>
 <p class="hint">사진은 자동으로 줄여서 올려요. 얼굴이 나온 사진은 그분께 허락을 받고 올려 주세요.</p>
@@ -50,8 +50,8 @@
 </div>
 </main>
 <footer><div class="in"><span>봉사 게시판 관리</span><a href="board.html">게시판 보기</a></div></footer>
-<script src="config.js?v=20261228d"></script>
-<script src="board-api.js?v=20261228d"></script>
+<script src="config.js?v=20261228e"></script>
+<script src="board-api.js?v=20261228e"></script>
 <script>
 const $ = i => document.getElementById(i);
 const MAX = 10;

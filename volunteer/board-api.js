@@ -32,7 +32,8 @@ const API = (() => {
     ready: !!(url && key),
     loggedIn: () => !!ses,
     img: p => `${url}/storage/v1/object/public/cards/${p}`,
-    list: () => call(Q),
+    // 유튜브 주소가 있는 글은 봉사 게시판이 아니라 첫 화면 홍보영상 게시판에만 보인다
+    list: () => call(Q + '&video_url=eq.'),
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),
     adopt: h => keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }),
