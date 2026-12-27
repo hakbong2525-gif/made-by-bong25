@@ -44,6 +44,14 @@ const API = (() => {
     remove: async id => one(await authed(T + '?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     // 사진은 Supabase 저장 공간의 volunteer/ 폴더에 넣는다
     upload: async blob => { const n = 'volunteer/' + crypto.randomUUID() + '.jpg'; await authed('/storage/v1/object/cards/' + n, { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=31536000' } }); return n; },
+    // 문의 남기기: 이름 없이, 브라우저마다 붙인 이름 없는 번호만 함께 저장해 하루 3번까지만 받는다 (IP는 남기지 않음)
+    ask: body => {
+      let v = null;
+      try { v = localStorage.getItem('volunteer-visitor'); if (!v) { v = crypto.randomUUID(); localStorage.setItem('volunteer-visitor', v); } } catch (e) { v = crypto.randomUUID(); }
+      return call('/rest/v1/volunteer_inquiries', { method: 'POST', body: { body, visitor: v }, headers: { Prefer: 'return=minimal' } });
+    },
+    inquiries: () => authed('/rest/v1/volunteer_inquiries?select=id,body,created_at&order=created_at.desc'),
+    dropInquiry: async id => one(await authed('/rest/v1/volunteer_inquiries?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     dropImages: names => names.length ? authed('/storage/v1/object/cards', { method: 'DELETE', body: { prefixes: names } }) : null
   };
 })();

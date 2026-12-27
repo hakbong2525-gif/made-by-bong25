@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문의 게시판 – 자원봉사 안내</title>
+<meta name="description" content="자원봉사 안내 홈페이지에 궁금한 점을 남기는 곳입니다. 가입 없이 남길 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="board.css?v=20261228g">
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="brand" href="./">made by BONG25</a>
+<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html">공지사항</a><a href="inquiry.html" aria-current="page">문의 게시판</a></nav>
+</div></header>
+<section class="hero"><div class="in"><h1>문의 게시판</h1><p>궁금한 점을 가입 없이 남겨 주세요. 남긴 글은 관리자만 볼 수 있어요.</p></div></section>
+<main>
+<form class="panel" id="form">
+<label for="bo">문의 내용</label>
+<textarea id="bo" maxlength="1000" required placeholder="예: 청소년 봉사활동은 어디서 신청하나요?"></textarea>
+<p class="hint">답장이 필요하면 연락받을 방법을 함께 적어 주세요. 주민등록번호 같은 민감한 정보는 적지 마세요. 한 사람이 하루 3번까지 남길 수 있어요.</p>
+<div class="acts"><button class="main" id="sv">문의 남기기</button></div>
+<p class="msg" id="fm" role="status"></p>
+</form>
+<div class="done" id="done" hidden><p><b>문의가 접수됐어요.</b></p><p>관리자가 확인할게요. 고맙습니다.</p><div class="acts"><button type="button" id="again">문의 더 남기기</button></div></div>
+</main>
+<footer><div class="in"><span>제작 클로드 AI · 제작자 전학봉</span><a href="./">처음으로</a></div></footer>
+<script src="config.js?v=20261228g"></script>
+<script src="board-api.js?v=20261228g"></script>
+<script>
+const $ = i => document.getElementById(i);
+let busy = false;
+const msg = (t, bad) => { $('fm').textContent = t; $('fm').classList.toggle('bad', !!bad); };
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const body = $('bo').value.trim(); if (!body) return msg('문의 내용을 적어 주세요.', true);
+  busy = true; $('sv').disabled = true; msg('보내는 중이에요.');
+  try { await API.ask(body); $('bo').value = ''; msg(''); $('form').hidden = true; $('done').hidden = false; }
+  catch (x) { msg(x.status === 401 || x.status === 403 ? '오늘은 더 남길 수 없어요. 내일 다시 남겨 주세요.' : x instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : '문의를 보내지 못했어요. 잠시 뒤에 다시 해 주세요.', true); }
+  busy = false; $('sv').disabled = false;
+};
+$('again').onclick = () => { $('done').hidden = true; $('form').hidden = false; $('bo').focus(); };
+</script>
+</body>
+</html>

@@ -70,3 +70,9 @@ textarea { min-height: 220px; resize: vertical; }
 .read .video { aspect-ratio: 16 / 9; margin-top: 18px; background: #12110f; border-radius: 8px; overflow: hidden; }
 .read .video:empty { display: none; }
 .read .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.asks { list-style: none; margin: 0; padding: 0; }
+.asks li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.asks small { color: var(--soft); }
+.asks p { white-space: pre-wrap; margin: 4px 0 8px; }
+.asks button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.done { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 18px 20px; }

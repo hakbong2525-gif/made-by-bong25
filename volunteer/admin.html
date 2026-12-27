@@ -7,12 +7,12 @@
 <title>글쓰기 – 공지사항</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=20261228f">
+<link rel="stylesheet" href="board.css?v=20261228g">
 </head>
 <body>
 <header class="top"><div class="in">
 <a class="brand" href="./">made by BONG25</a>
-<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html">공지사항</a></nav>
+<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html">공지사항</a><a href="inquiry.html">문의 게시판</a></nav>
 </div></header>
 <main>
 <div class="note" id="off" hidden><p>아직 저장 창고가 연결되지 않았어요.</p></div>
@@ -46,12 +46,13 @@
 <p class="msg" id="fm" role="status"></p>
 </form>
 <section class="panel"><h2>올린 글</h2><ul class="rows" id="rows"></ul></section>
+<section class="panel"><h2>받은 문의</h2><p class="hint">문의 게시판에 남긴 글이에요. 관리자만 볼 수 있어요.</p><ul class="asks" id="asks"></ul></section>
 <button id="lo">로그아웃</button>
 </div>
 </main>
-<footer><div class="in"><span>공지사항 관리</span><a href="board.html">공지사항 보기</a></div></footer>
-<script src="config.js?v=20261228f"></script>
-<script src="board-api.js?v=20261228f"></script>
+<footer><div class="in"><span>공지사항·문의 관리</span><a href="board.html">공지사항 보기</a></div></footer>
+<script src="config.js?v=20261228g"></script>
+<script src="board-api.js?v=20261228g"></script>
 <script>
 const $ = i => document.getElementById(i);
 const MAX = 10;
@@ -101,7 +102,14 @@ $('form').onsubmit = async e => {
   } catch (x) { msg('fm', '저장하지 못했어요. ' + why(x), true); }
   busy = false; $('sv').disabled = false;
 };
-async function rows() {
+async function asks() {
+  let list; try { list = await API.inquiries(); } catch (x) { return $('asks').replaceChildren(el('li', { textContent: '문의를 불러오지 못했어요. ' + why(x) })); }
+  $('asks').replaceChildren(...(list.length ? list.map(q => el('li', {},
+    el('small', { textContent: new Date(q.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' }) }),
+    el('p', { textContent: q.body }),
+    el('button', { textContent: '삭제', onclick: async () => { if (busy || !confirm('이 문의를 삭제할까요? 되돌릴 수 없어요.')) return; try { await API.dropInquiry(q.id); await asks(); } catch (x) { alert('삭제하지 못했어요. ' + why(x)); } } }))) : [el('li', { textContent: '아직 받은 문의가 없어요.' })]));
+}
+async function rows() { asks();
   let list; try { list = await API.listAll(); } catch (x) { return $('rows').replaceChildren(el('li', { textContent: '목록을 불러오지 못했어요. ' + why(x) })); }
   $('rows').replaceChildren(...(list.length ? list.map(p => el('li', {},
     el('span', { className: 't' }, (p.category ? `[${p.category}] ` : '') + p.title + (p.video_url ? ' (영상)' : ''), el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),
