@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>글쓰기 - AI 하루 한 장</title>
-<link rel="stylesheet" href="style.css?v=20261227b">
+<link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
 <div class="wrap">
@@ -40,13 +40,15 @@
 <p class="msg" id="fm" role="status"></p>
 </form>
 <section class="panel"><h2>올린 카드뉴스</h2><ul class="rows" id="rows"></ul></section>
+<section class="panel"><h2>댓글</h2><ul class="rows" id="crows"></ul></section>
+<section class="panel"><h2>문의 게시판</h2><ul class="rows" id="qrows"></ul></section>
 <button id="lo">로그아웃</button>
 </div>
 </main>
 <footer><a href="./">홈페이지 보기</a></footer>
 </div>
-<script src="config.js?v=20261227b"></script>
-<script src="api.js?v=20261227b"></script>
+<script src="config.js?v=20261228a"></script>
+<script src="api.js?v=20261228a"></script>
 <script>
 const $ = i => document.getElementById(i);
 let resetting = false, items = [], editing = null, busy = false, dirty = false;
@@ -93,7 +95,16 @@ $('form').onsubmit = async e => {
   } catch (x) { msg('fm', '저장하지 못했어요. ' + why(x), true); }
   busy = false; $('sv').disabled = false;
 };
+// 댓글과 문의: 관리자는 모두 보고 지울 수 있다
+async function talks() {
+  const line = (r, extra, drop) => el('li', {}, el('span', { className: 't' }, r.nickname + ' · ' + r.body, el('small', { textContent: extra + when(r.created_at) })), el('button', { textContent: '삭제', onclick: drop }));
+  const fill = async (id, get, make, empty) => { let list; try { list = await get(); } catch (x) { return $(id).replaceChildren(el('li', { textContent: '불러오지 못했어요. ' + why(x) })); } $(id).replaceChildren(...(list.length ? list.map(make) : [el('li', { textContent: empty })])); };
+  const del = async (f, r) => { if (!confirm(`'${r.body.slice(0, 30)}'을(를) 삭제할까요? 되돌릴 수 없어요.`)) return; try { await f(r.id); await talks(); } catch (x) { alert('삭제하지 못했어요. ' + why(x)); } };
+  await fill('crows', API.allComments, r => line(r, (r.posts ? r.posts.title + ' · ' : ''), () => del(API.dropComment, r)), '아직 댓글이 없어요.');
+  await fill('qrows', API.allInquiries, r => line(r, r.secret ? '비밀글 · ' : '', () => del(API.dropInquiry, r)), '아직 문의가 없어요.');
+}
 async function rows() {
+  talks();
   let list; try { list = await API.listAll(); } catch (x) { return $('rows').replaceChildren(el('li', { textContent: '목록을 불러오지 못했어요. ' + why(x) })); }
   $('rows').replaceChildren(...(list.length ? list.map(p => el('li', {},
     el('span', { className: 't' }, p.title, el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),

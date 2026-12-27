@@ -5,27 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 하루 한 장</title>
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
-<link rel="stylesheet" href="style.css?v=20261227b">
+<link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
 <div class="wrap">
-<header><h1><a href="./">AI 하루 한 장</a></h1><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p></header>
+<header><h1><a href="./">AI 하루 한 장</a></h1><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p><p class="nav"><a class="btn" href="inquiry.html">문의 게시판</a></p></header>
 <main>
 <div id="latest"></div>
 <div class="chips" id="chips" hidden></div>
 <ul class="grid" id="grid"></ul>
 <div class="note" id="note" role="status"><p>카드뉴스를 불러오는 중이에요.</p></div>
 </main>
-<footer>made by bong25 · <a href="admin.html">글쓰기</a></footer>
+<footer>made by bong25 · <a href="inquiry.html">문의 게시판</a> · <a href="admin.html">글쓰기</a></footer>
 </div>
 <dialog id="view" aria-labelledby="vt">
 <div class="bar"><span id="num" aria-live="polite"></span><button id="close">닫기</button></div>
 <div class="slides" id="slides" tabindex="0" aria-label="카드 이미지"></div>
 <div class="bar" id="nav"><button id="prev">이전 장</button><button id="next">다음 장</button></div>
-<div class="more"><span class="series" id="vs"></span><h2 id="vt"></h2><p class="body" id="vb"></p></div>
+<div class="more"><span class="series" id="vs"></span><h2 id="vt"></h2><p class="body" id="vb"></p>
+<section class="talk" aria-labelledby="ct"><h3 id="ct">댓글</h3><ul class="posts" id="cl"></ul>
+<form id="cf"><label for="cn">별명</label><input id="cn" maxlength="20" required autocomplete="nickname">
+<label for="cb">댓글</label><textarea id="cb" maxlength="500" required></textarea>
+<p class="hint">가입 없이 남길 수 있어요. 한 사람이 하루 5개까지 남길 수 있어요.</p>
+<div class="acts"><button class="main" id="cs">댓글 남기기</button></div><p class="msg" id="cm" role="status"></p></form></section></div>
 </dialog>
-<script src="config.js?v=20261227b"></script>
-<script src="api.js?v=20261227b"></script>
+<script src="config.js?v=20261228a"></script>
+<script src="api.js?v=20261228a"></script>
 <script>
 const $ = i => document.getElementById(i);
 let posts = [], pick = '';
@@ -50,7 +55,7 @@ function show() {
   if (!p) { if ($('view').open) $('view').close(); return; }
   total = p.images.length;
   $('slides').replaceChildren(...p.images.map((n, i) => el('img', { src: API.img(n), alt: `${p.title} ${i + 1}번째 장` })));
-  $('vs').textContent = p.series; $('vt').textContent = p.title; $('vb').textContent = p.body;
+  $('vs').textContent = p.series; $('vt').textContent = p.title; $('vb').textContent = p.body; talk(p.id);
   $('nav').hidden = total < 2; $('slides').hidden = !total;
   if (!$('view').open) $('view').showModal();
   $('slides').scrollLeft = 0; $('view').scrollTop = 0; count();
@@ -62,6 +67,25 @@ $('close').onclick = () => $('view').close();
 $('view').onclick = e => { if (e.target === $('view')) $('view').close(); };
 $('view').onclose = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
 addEventListener('hashchange', show);
+// 댓글
+let talkId = null;
+const item = c => el('li', {}, el('b', { textContent: c.nickname }), el('small', { textContent: ' ' + when(c.created_at) }), el('p', { textContent: c.body }));
+async function talk(id) {
+  if (talkId !== id) { talkId = id; msg(''); }
+  $('cl').replaceChildren(el('li', { className: 'empty', textContent: '댓글을 불러오는 중이에요.' }));
+  let list; try { list = await API.comments(id); } catch (e) { if (talkId === id) $('cl').replaceChildren(el('li', { className: 'empty', textContent: '댓글을 불러오지 못했어요.' })); return; }
+  if (talkId === id) $('cl').replaceChildren(...(list.length ? list.map(item) : [el('li', { className: 'empty', textContent: '첫 댓글을 남겨 주세요.' })]));
+}
+const msg = (t, bad) => { $('cm').textContent = t; $('cm').classList.toggle('bad', !!bad); };
+try { $('cn').value = localStorage.getItem('ai-cardnews-nick') || ''; } catch (e) {}
+$('cf').onsubmit = async e => {
+  e.preventDefault(); const nick = $('cn').value.trim(), body = $('cb').value.trim(), id = talkId;
+  if (!nick || !body || !id) return msg('별명과 댓글을 적어 주세요.', true);
+  $('cs').disabled = true; msg('남기는 중이에요.');
+  try { await API.addComment(id, nick, body); $('cb').value = ''; try { localStorage.setItem('ai-cardnews-nick', nick); } catch (x) {} msg('댓글을 남겼어요.'); await talk(id); }
+  catch (x) { msg(writeErr(x, 5), true); }
+  $('cs').disabled = false;
+};
 (async () => {
   // 예전 파일이 남아 있어도 글은 보이게, 방문 세기는 실패해도 넘어간다
   try { if (API.ready && API.visit) API.visit(); } catch (e) {}

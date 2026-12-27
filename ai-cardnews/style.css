@@ -76,3 +76,14 @@ textarea{min-height:130px;resize:vertical}
 .grid{grid-template-columns:1fr 1fr;gap:16px 12px}.card .row{flex-direction:column;gap:8px}.card .leaf{flex:none;flex-direction:row;gap:6px;align-items:baseline;border-top-width:4px;width:100%}.card .leaf b{font-size:26px}.card h3{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.slides{scroll-behavior:smooth}}
 .check{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px;margin:6px 0 0}.check input{width:20px;height:20px;margin:0}
+/* 댓글·문의 */
+.nav{margin-top:14px}
+.talk{margin-top:26px;border-top:2px solid var(--line);padding-top:14px}
+.talk h3{font-size:24px;margin:0 0 6px}
+.posts{list-style:none;margin:0;padding:0}
+.posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts li b{font-weight:600}
+.posts li small{color:var(--sub);font-size:14px}
+.posts li p{margin:4px 0 0;white-space:pre-line}
+.posts .empty{color:var(--sub)}
+.talk textarea{min-height:90px}

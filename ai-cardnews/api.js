@@ -4,6 +4,8 @@ const API = (() => {
   let ses = null;
   try { ses = JSON.parse(localStorage.getItem(KEEP)); } catch (e) {}
   const save = s => { ses = s; try { s ? localStorage.setItem(KEEP, JSON.stringify(s)) : localStorage.removeItem(KEEP); } catch (e) {} };
+  // 브라우저마다 붙이는 이름 없는 번호 (IP·기기 정보 아님)
+  const vid = () => { let v = null; try { v = localStorage.getItem('ai-cardnews-visitor'); if (!v) { v = crypto.randomUUID(); localStorage.setItem('ai-cardnews-visitor', v); } } catch (e) {} return v || 'x-' + Math.random().toString(36).slice(2); };
   async function call(path, { method = 'GET', body, headers = {}, token } = {}) {
     const h = { apikey: key, ...headers };
     if (token) h.Authorization = 'Bearer ' + token;
@@ -35,11 +37,16 @@ const API = (() => {
     img: p => p.startsWith('img/') ? p : `${url}/storage/v1/object/public/cards/${p}`,
     list: () => call(Q),
     // 방문 수 세기: 언제, 어느 페이지인지와 브라우저마다 붙인 이름 없는 번호만 남긴다 (IP는 남기지 않음)
-    visit: () => {
-      let v = null;
-      try { v = localStorage.getItem('ai-cardnews-visitor'); if (!v) { v = crypto.randomUUID(); localStorage.setItem('ai-cardnews-visitor', v); } } catch (e) {}
-      return fetch(url + '/rest/v1/visits', { method: 'POST', keepalive: true, headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ path: location.pathname.slice(0, 200), visitor: v }) }).catch(() => {});
-    },
+    visit: () => fetch(url + '/rest/v1/visits', { method: 'POST', keepalive: true, headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ path: location.pathname.slice(0, 200), visitor: vid() }) }).catch(() => {}),
+    // 댓글과 문의: 가입 없이 별명만. 브라우저 번호로 하루 개수만 센다
+    comments: id => call('/rest/v1/comments?select=id,nickname,body,created_at&order=created_at.asc&post_id=eq.' + encodeURIComponent(id)),
+    addComment: (post_id, nickname, body) => call('/rest/v1/comments', { method: 'POST', body: { post_id, nickname, body, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
+    inquiries: () => call('/rest/v1/inquiries?select=id,nickname,body,secret,created_at&order=created_at.desc&limit=100'),
+    addInquiry: (nickname, body, secret) => call('/rest/v1/inquiries', { method: 'POST', body: { nickname, body, secret, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
+    allComments: () => authed('/rest/v1/comments?select=id,nickname,body,created_at,posts(title)&order=created_at.desc&limit=200'),
+    allInquiries: () => authed('/rest/v1/inquiries?select=id,nickname,body,secret,created_at&order=created_at.desc&limit=200'),
+    dropComment: id => authed('/rest/v1/comments?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
+    dropInquiry: id => authed('/rest/v1/inquiries?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),
     adopt: h => keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }),
@@ -60,3 +67,7 @@ function leaf(iso) {
   const [y, m, d] = iso.split('-').map(Number), w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return el('time', { className: 'leaf d' + w, dateTime: iso }, el('span', { textContent: `${y}년 ${m}월` }), el('b', { textContent: d }), el('span', { textContent: DAYS[w] + '요일' }));
 }
+// 날짜를 한국 시간으로 짧게
+const when = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+// 남기기가 막혔을 때 쉬운 말로
+const writeErr = (e, n) => e.status === 401 || e.status === 403 || /row-level security/i.test(e.message) ? `오늘은 더 남길 수 없어요. 하루 ${n}개까지예요.` : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : '남기지 못했어요. 잠시 뒤에 다시 해 주세요.';

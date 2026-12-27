@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문의 게시판 - AI 하루 한 장</title>
+<meta name="description" content="AI 하루 한 장에 궁금한 점이나 바라는 점을 가입 없이 남겨 주세요.">
+<link rel="stylesheet" href="style.css?v=20261228a">
+</head>
+<body>
+<div class="wrap">
+<header><h1><a href="./">AI 하루 한 장</a></h1><p>궁금한 점이나 다뤄 줬으면 하는 주제를 가입 없이 남겨 주세요.</p><p class="nav"><a class="btn" href="./">카드뉴스 보기</a></p></header>
+<main>
+<form class="panel" id="qf">
+<h2>문의 남기기</h2>
+<label for="qn">별명 (비워 두면 '익명')</label><input id="qn" maxlength="20" autocomplete="nickname">
+<label for="qb">내용</label><textarea id="qb" maxlength="1000" required></textarea>
+<label class="check"><input type="checkbox" id="qs"> 비밀글 (관리자만 볼 수 있어요)</label>
+<p class="hint">이름, 전화번호, 주소 같은 개인정보는 적지 말아 주세요. 한 사람이 하루 3개까지 남길 수 있어요.</p>
+<div class="acts"><button class="main" id="qbtn">남기기</button></div>
+<p class="msg" id="qm" role="status"></p>
+</form>
+<section class="panel" aria-labelledby="qt"><h2 id="qt">남긴 문의</h2><ul class="posts" id="ql"></ul></section>
+</main>
+<footer>made by bong25 · <a href="./">카드뉴스 보기</a></footer>
+</div>
+<script src="config.js?v=20261228a"></script>
+<script src="api.js?v=20261228a"></script>
+<script>
+const $ = i => document.getElementById(i);
+const msg = (t, bad) => { $('qm').textContent = t; $('qm').classList.toggle('bad', !!bad); };
+async function list() {
+  let rows; try { rows = await API.inquiries(); } catch (e) { return $('ql').replaceChildren(el('li', { className: 'empty', textContent: '문의를 불러오지 못했어요. 잠시 뒤에 새로고침해 주세요.' })); }
+  $('ql').replaceChildren(...(rows.length ? rows.map(q => el('li', {}, el('b', { textContent: q.nickname }), el('small', { textContent: ' ' + when(q.created_at) }), el('p', { textContent: q.body })))
+    : [el('li', { className: 'empty', textContent: '아직 남긴 문의가 없어요.' })]));
+}
+try { $('qn').value = localStorage.getItem('ai-cardnews-nick') || ''; } catch (e) {}
+$('qf').onsubmit = async e => {
+  e.preventDefault(); const nick = $('qn').value.trim() || '익명', body = $('qb').value.trim(), secret = $('qs').checked;
+  if (!body) return msg('내용을 적어 주세요.', true);
+  $('qbtn').disabled = true; msg('남기는 중이에요.');
+  try { await API.addInquiry(nick, body, secret); $('qb').value = ''; $('qs').checked = false; if (nick !== '익명') try { localStorage.setItem('ai-cardnews-nick', nick); } catch (x) {}
+    msg(secret ? '비밀글로 남겼어요. 관리자만 볼 수 있어요.' : '문의를 남겼어요.'); await list(); }
+  catch (x) { msg(writeErr(x, 3), true); }
+  $('qbtn').disabled = false;
+};
+if (API.ready) { API.visit(); list(); }
+</script>
+</body>
+</html>
