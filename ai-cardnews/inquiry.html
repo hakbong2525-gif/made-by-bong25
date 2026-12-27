@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문의 게시판 - AI 하루 한 장</title>
 <meta name="description" content="AI 하루 한 장에 궁금한 점이나 바라는 점을 가입 없이 남겨 주세요.">
-<link rel="stylesheet" href="style.css?v=20261228b">
+<link rel="stylesheet" href="style.css?v=20261228c">
 </head>
 <body>
 <div class="wrap">
-<header><h1><a href="./">AI 하루 한 장</a></h1><p>궁금한 점이나 다뤄 줬으면 하는 주제를 가입 없이 남겨 주세요. 남긴 문의는 관리자만 봐요.</p><p class="nav"><a class="btn" href="./">카드뉴스 보기</a></p></header>
+<header><div class="hrow"><h1><a href="./">AI 하루 한 장</a></h1><a class="btn hbtn" href="./">카드뉴스 보기</a></div><p>궁금한 점이나 다뤄 줬으면 하는 주제를 가입 없이 남겨 주세요. 남긴 문의는 관리자만 봐요.</p></header>
 <main>
 <form class="panel" id="qf">
 <h2>문의 남기기</h2>
@@ -22,8 +22,8 @@
 </main>
 <footer>made by bong25 · <a href="./">카드뉴스 보기</a></footer>
 </div>
-<script src="config.js?v=20261228b"></script>
-<script src="api.js?v=20261228b"></script>
+<script src="config.js?v=20261228c"></script>
+<script src="api.js?v=20261228c"></script>
 <script>
 const $ = i => document.getElementById(i);
 const msg = (t, bad) => { $('qm').textContent = t; $('qm').classList.toggle('bad', !!bad); };
