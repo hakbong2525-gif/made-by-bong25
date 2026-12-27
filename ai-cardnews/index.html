@@ -63,6 +63,7 @@ $('view').onclick = e => { if (e.target === $('view')) $('view').close(); };
 $('view').onclose = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
 addEventListener('hashchange', show);
 (async () => {
+  if (API.ready) API.visit();
   if (!API.ready) return say('첫 카드뉴스를 준비하고 있어요.', '곧 하루에 한 편씩 올라옵니다.');
   try { posts = await API.list(); } catch (e) { return say('카드뉴스를 불러오지 못했어요.', '잠시 뒤에 새로고침해 주세요.'); }
   if (!posts.length) return say('첫 카드뉴스를 준비하고 있어요.', '곧 하루에 한 편씩 올라옵니다.');

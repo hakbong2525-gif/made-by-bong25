@@ -34,6 +34,12 @@ const API = (() => {
     // img/ 로 시작하면 이 홈페이지 폴더(GitHub)에 있는 이미지
     img: p => p.startsWith('img/') ? p : `${url}/storage/v1/object/public/cards/${p}`,
     list: () => call(Q),
+    // 방문 수 세기: 언제, 어느 페이지인지와 브라우저마다 붙인 이름 없는 번호만 남긴다 (IP는 남기지 않음)
+    visit: () => {
+      let v = null;
+      try { v = localStorage.getItem('ai-cardnews-visitor'); if (!v) { v = crypto.randomUUID(); localStorage.setItem('ai-cardnews-visitor', v); } } catch (e) {}
+      return fetch(url + '/rest/v1/visits', { method: 'POST', keepalive: true, headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ path: location.pathname.slice(0, 200), visitor: v }) }).catch(() => {});
+    },
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),
     adopt: h => keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }),
