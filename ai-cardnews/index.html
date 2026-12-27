@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 하루 한 장</title>
+<meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1><a href="./">AI 하루 한 장</a></h1><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p></header>
+<main>
+<div id="latest"></div>
+<div class="chips" id="chips" hidden></div>
+<ul class="grid" id="grid"></ul>
+<div class="note" id="note" role="status"><p>카드뉴스를 불러오는 중이에요.</p></div>
+</main>
+<footer>made by bong25 · <a href="admin.html">글쓰기</a></footer>
+</div>
+<dialog id="view" aria-labelledby="vt">
+<div class="bar"><span id="num" aria-live="polite"></span><button id="close">닫기</button></div>
+<div class="slides" id="slides" tabindex="0" aria-label="카드 이미지"></div>
+<div class="bar" id="nav"><button id="prev">이전 장</button><button id="next">다음 장</button></div>
+<div class="more"><span class="series" id="vs"></span><h2 id="vt"></h2><p class="body" id="vb"></p></div>
+</dialog>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const $ = i => document.getElementById(i);
+let posts = [], pick = '';
+const say = (a, b) => { $('note').hidden = !a; $('note').replaceChildren(...[a, b].filter(Boolean).map(t => el('p', { textContent: t }))); };
+const pic = p => el('span', { className: 'pic' }, p.images[0] ? el('img', { src: API.img(p.images[0]), alt: '', loading: 'lazy' }) : null);
+const series = p => p.series ? el('span', { className: 'series', textContent: p.series }) : null;
+function draw() {
+  const list = posts.filter(p => !pick || p.series === pick), top = list[0];
+  $('latest').replaceChildren(...(top ? [el('button', { className: 'latest', onclick: () => go(top) }, pic(top),
+    el('span', { className: 'txt' }, leaf(top.published_on), series(top), el('h2', { textContent: top.title })))] : []));
+  $('grid').replaceChildren(...list.slice(1).map(p => el('li', {}, el('button', { className: 'card', onclick: () => go(p) }, pic(p),
+    el('span', { className: 'row' }, leaf(p.published_on), el('span', {}, series(p), el('h3', { textContent: p.title })))))));
+  const names = [...new Set(posts.map(p => p.series).filter(Boolean))];
+  $('chips').hidden = names.length < 2;
+  $('chips').replaceChildren(...['', ...names].map(n => { const b = el('button', { textContent: n || '전체', onclick: () => { pick = n; draw(); } }); b.setAttribute('aria-pressed', pick === n); return b; }));
+}
+const go = p => { location.hash = p.id; };
+let cur = 0, total = 0;
+function count() { cur = Math.round($('slides').scrollLeft / ($('slides').clientWidth || 1)); $('num').textContent = total ? `${cur + 1} / ${total}` : ''; $('prev').disabled = cur <= 0; $('next').disabled = cur >= total - 1; }
+function show() {
+  const p = posts.find(x => x.id === location.hash.slice(1));
+  if (!p) { if ($('view').open) $('view').close(); return; }
+  total = p.images.length;
+  $('slides').replaceChildren(...p.images.map((n, i) => el('img', { src: API.img(n), alt: `${p.title} ${i + 1}번째 장` })));
+  $('vs').textContent = p.series; $('vt').textContent = p.title; $('vb').textContent = p.body;
+  $('nav').hidden = total < 2; $('slides').hidden = !total;
+  if (!$('view').open) $('view').showModal();
+  $('slides').scrollLeft = 0; $('view').scrollTop = 0; count();
+}
+const move = d => $('slides').scrollTo({ left: (cur + d) * $('slides').clientWidth });
+$('slides').onscroll = count; $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+$('slides').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); move(d); } };
+$('close').onclick = () => $('view').close();
+$('view').onclick = e => { if (e.target === $('view')) $('view').close(); };
+$('view').onclose = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+addEventListener('hashchange', show);
+(async () => {
+  if (!API.ready) return say('첫 카드뉴스를 준비하고 있어요.', '곧 하루에 한 편씩 올라옵니다.');
+  try { posts = await API.list(); } catch (e) { return say('카드뉴스를 불러오지 못했어요.', '잠시 뒤에 새로고침해 주세요.'); }
+  if (!posts.length) return say('첫 카드뉴스를 준비하고 있어요.', '곧 하루에 한 편씩 올라옵니다.');
+  say(); draw(); show();
+})();
+</script>
+</body>
+</html>

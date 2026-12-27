@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>글쓰기 - AI 하루 한 장</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header><h1><a href="./">AI 하루 한 장</a></h1><p>카드뉴스를 올리고 고치는 곳입니다.</p></header>
+<main>
+<div class="note" id="off" hidden><p>아직 저장 창고가 연결되지 않았어요.</p><p>수파베이스를 연결하면 여기에서 글을 쓸 수 있어요.</p></div>
+<form class="panel" id="login" hidden>
+<h2>로그인</h2>
+<label for="em">이메일</label><input id="em" type="email" autocomplete="username" required>
+<label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
+<div class="acts"><button class="main">로그인</button></div><p class="msg" id="lm" role="status"></p>
+</form>
+<div id="work" hidden>
+<form class="panel" id="form">
+<h2 id="ft">새 카드뉴스</h2>
+<label for="files">카드 이미지</label><input id="files" type="file" accept="image/*" multiple>
+<p class="hint">여러 장을 한 번에 고를 수 있어요. 파일 이름 순서로 들어가고, 화살표로 순서를 바꿀 수 있어요.</p>
+<div class="thumbs" id="thumbs"></div>
+<label for="ti">제목</label><input id="ti" maxlength="120" required>
+<div class="two"><div><label for="se">시리즈</label><input id="se" list="sl" maxlength="40"><datalist id="sl"><option>AI 처음이지</option><option>AI 1학년</option></datalist></div>
+<div><label for="da">공개 날짜</label><input id="da" type="date" required></div></div>
+<p class="hint">앞날을 고르면 그날이 될 때까지 홈페이지에 보이지 않아요.</p>
+<label for="bo">설명 글</label><textarea id="bo" maxlength="5000"></textarea>
+<div class="acts"><button class="main" id="sv">저장</button><button type="button" id="cc" hidden>고치기 취소</button></div>
+<p class="msg" id="fm" role="status"></p>
+</form>
+<section class="panel"><h2>올린 카드뉴스</h2><ul class="rows" id="rows"></ul></section>
+<button id="lo">로그아웃</button>
+</div>
+</main>
+<footer><a href="./">홈페이지 보기</a></footer>
+</div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const $ = i => document.getElementById(i);
+let items = [], editing = null, busy = false, dirty = false;
+const msg = (i, t, bad) => { $(i).textContent = t; $(i).classList.toggle('bad', !!bad); };
+function screen() { $('off').hidden = API.ready; $('login').hidden = !API.ready || API.loggedIn(); $('work').hidden = !API.ready || !API.loggedIn(); }
+const why = e => { if (!API.loggedIn()) { screen(); msg('lm', '로그인이 끝났어요. 다시 로그인해 주세요.', true); } return e.status ? e.message : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : e.message; };
+// 인스타 카드 크기에 맞게 줄여서 저장 공간을 아낀다
+async function shrink(file) {
+  const src = URL.createObjectURL(file), im = new Image(); im.src = src;
+  try { await im.decode(); } catch (e) { throw new Error(`${file.name}은 열 수 없는 이미지예요`); } finally { URL.revokeObjectURL(src); }
+  const k = Math.min(1, 1350 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('이미지를 줄이지 못했어요')), 'image/jpeg', .9));
+}
+const src = it => it.name ? API.img(it.name) : it.url;
+function thumbs() {
+  $('thumbs').replaceChildren(...items.map((it, i) => {
+    const b = (t, l, f, off) => { const e = el('button', { type: 'button', textContent: t, disabled: !!off, onclick: () => { if (busy) return; dirty = true; f(); thumbs(); } }); e.setAttribute('aria-label', `${i + 1}번째 장 ${l}`); return e; };
+    const swap = j => { [items[i], items[j]] = [items[j], items[i]]; };
+    return el('figure', {}, el('img', { src: src(it), alt: `${i + 1}번째 장` }), el('div', {}, b('◀', '앞으로', () => swap(i - 1), !i), b('빼기', '빼기', () => items.splice(i, 1)), b('▶', '뒤로', () => swap(i + 1), i === items.length - 1)));
+  }));
+}
+$('files').onchange = async e => {
+  const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })); e.target.value = '';
+  if (busy || !fs.length) return;
+  busy = dirty = true; $('sv').disabled = true; msg('fm', '이미지를 준비하는 중이에요.');
+  try { for (const f of fs) { const blob = await shrink(f); items.push({ blob, url: URL.createObjectURL(blob) }); } msg('fm', ''); } catch (x) { msg('fm', x.message, true); }
+  busy = false; $('sv').disabled = false; thumbs();
+};
+function reset() { editing = null; items = []; dirty = false; $('form').reset(); $('da').value = today(); $('ft').textContent = '새 카드뉴스'; $('cc').hidden = true; thumbs(); }
+$('cc').onclick = () => { if (!busy) { reset(); msg('fm', ''); } };
+$('form').oninput = () => { dirty = true; };
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  if (!items.length) return msg('fm', '카드 이미지를 한 장 이상 골라 주세요.', true);
+  busy = true; $('sv').disabled = true;
+  try {
+    for (let i = 0; i < items.length; i++) if (!items[i].name) { msg('fm', `이미지를 올리는 중이에요 (${i + 1}/${items.length})`); items[i].name = await API.upload(items[i].blob); }
+    const names = items.map(i => i.name), old = editing, day = $('da').value;
+    await API.save({ title: $('ti').value.trim(), series: $('se').value.trim(), body: $('bo').value.trim(), images: names, published_on: day }, old && old.id);
+    if (old) try { await API.dropImages(old.images.filter(n => !names.includes(n))); } catch (x) {}
+    reset(); msg('fm', day > today() ? `저장했어요. ${day}에 공개돼요.` : '저장했어요. 홈페이지에 바로 보여요.'); await rows();
+  } catch (x) { msg('fm', '저장하지 못했어요. ' + why(x), true); }
+  busy = false; $('sv').disabled = false;
+};
+async function rows() {
+  let list; try { list = await API.listAll(); } catch (x) { return $('rows').replaceChildren(el('li', { textContent: '목록을 불러오지 못했어요. ' + why(x) })); }
+  $('rows').replaceChildren(...(list.length ? list.map(p => el('li', {},
+    el('span', { className: 't' }, p.title, el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),
+    el('button', { textContent: '고치기', onclick: () => edit(p) }), el('button', { textContent: '삭제', onclick: () => del(p) }))) : [el('li', { textContent: '아직 올린 카드뉴스가 없어요.' })]));
+}
+function edit(p) {
+  if (busy || (dirty && !confirm('쓰던 내용이 사라져요. 계속할까요?'))) return;
+  reset(); editing = p; items = p.images.map(name => ({ name })); $('ti').value = p.title; $('se').value = p.series; $('bo').value = p.body; $('da').value = p.published_on;
+  $('ft').textContent = '카드뉴스 고치기'; $('cc').hidden = false; msg('fm', ''); thumbs(); $('ft').scrollIntoView();
+}
+async function del(p) {
+  if (busy || !confirm(`'${p.title}'을(를) 삭제할까요? 되돌릴 수 없어요.`)) return;
+  busy = true;
+  try { await API.remove(p.id); try { await API.dropImages(p.images); } catch (x) {} if (editing && editing.id === p.id) reset(); msg('fm', '삭제했어요.'); await rows(); } catch (x) { msg('fm', '삭제하지 못했어요. ' + why(x), true); }
+  busy = false;
+}
+$('login').onsubmit = async e => {
+  e.preventDefault(); msg('lm', '확인하는 중이에요.');
+  try { await API.login($('em').value.trim(), $('pw').value); $('pw').value = ''; msg('lm', ''); screen(); rows(); }
+  catch (x) { msg('lm', x.status === 400 ? '이메일이나 비밀번호가 맞지 않아요.' : '로그인하지 못했어요. ' + why(x), true); }
+};
+$('lo').onclick = async () => { if (dirty && !confirm('쓰던 내용이 사라져요. 로그아웃할까요?')) return; await API.logout(); reset(); screen(); };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+reset(); screen(); if (API.ready && API.loggedIn()) rows();
+</script>
+</body>
+</html>
