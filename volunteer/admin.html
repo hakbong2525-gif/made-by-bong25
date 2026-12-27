@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>글쓰기 – 봉사 게시판</title>
+<link rel="stylesheet" href="board.css?v=20261228a">
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="brand" href="./">made by BONG25</a>
+<nav aria-label="주 메뉴"><a href="./">홈</a><a href="board.html">봉사 게시판</a></nav>
+</div></header>
+<main>
+<div class="note" id="off" hidden><p>아직 저장 창고가 연결되지 않았어요.</p></div>
+<form class="panel" id="login" hidden>
+<h2>관리자 로그인</h2>
+<label for="em">이메일</label><input id="em" type="email" autocomplete="username" required>
+<label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
+<label class="check"><input type="checkbox" data-show="pw"> 비밀번호 보기</label>
+<div class="acts"><button class="main">로그인</button><button type="button" id="fg">비밀번호를 잊었어요</button></div><p class="msg" id="lm" role="status"></p>
+</form>
+<form class="panel" id="reset" hidden>
+<h2>새 비밀번호 정하기</h2>
+<label for="np">새 비밀번호 (8자 이상)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+<label class="check"><input type="checkbox" data-show="np"> 비밀번호 보기</label>
+<div class="acts"><button class="main">이 비밀번호로 정하기</button></div><p class="msg" id="rm" role="status"></p>
+</form>
+<div id="work" hidden>
+<form class="panel" id="form">
+<h2 id="ft">새 글 쓰기</h2>
+<label for="ti">제목</label><input id="ti" maxlength="120" required>
+<div class="two"><div><label for="ca">분류</label><input id="ca" list="cl" maxlength="20" placeholder="예: 공지"><datalist id="cl"><option>공지</option><option>봉사 소식</option><option>봉사 모집</option><option>후기</option></datalist></div>
+<div><label for="da">공개 날짜</label><input id="da" type="date" required></div></div>
+<p class="hint">앞날을 고르면 그날이 될 때까지 게시판에 보이지 않아요.</p>
+<label for="bo">내용</label><textarea id="bo" maxlength="10000"></textarea>
+<label for="files">사진 (선택, 10장까지)</label><input id="files" type="file" accept="image/*" multiple>
+<p class="hint">사진은 자동으로 줄여서 올려요. 얼굴이 나온 사진은 그분께 허락을 받고 올려 주세요.</p>
+<div class="thumbs" id="thumbs"></div>
+<div class="acts"><button class="main" id="sv">저장</button><button type="button" id="cc" hidden>고치기 취소</button></div>
+<p class="msg" id="fm" role="status"></p>
+</form>
+<section class="panel"><h2>올린 글</h2><ul class="rows" id="rows"></ul></section>
+<button id="lo">로그아웃</button>
+</div>
+</main>
+<footer><div class="in"><span>봉사 게시판 관리</span><a href="board.html">게시판 보기</a></div></footer>
+<script src="config.js?v=20261228a"></script>
+<script src="board-api.js?v=20261228a"></script>
+<script>
+const $ = i => document.getElementById(i);
+const MAX = 10;
+let resetting = false, items = [], editing = null, busy = false, dirty = false;
+const msg = (i, t, bad) => { $(i).textContent = t; $(i).classList.toggle('bad', !!bad); };
+function screen() { $('off').hidden = API.ready; $('reset').hidden = !resetting; $('login').hidden = resetting || !API.ready || API.loggedIn(); $('work').hidden = resetting || !API.ready || !API.loggedIn(); }
+const why = e => { if (!API.loggedIn()) { screen(); msg('lm', '로그인이 끝났어요. 다시 로그인해 주세요.', true); } return e.status ? e.message : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : e.message; };
+// 사진을 긴 쪽 1600px로 줄여 저장 공간을 아낀다
+async function shrink(file) {
+  const src = URL.createObjectURL(file), im = new Image(); im.src = src;
+  try { await im.decode(); } catch (e) { throw new Error(`${file.name}은 열 수 없는 이미지예요`); } finally { URL.revokeObjectURL(src); }
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('이미지를 줄이지 못했어요')), 'image/jpeg', .85));
+}
+const src = it => it.name ? API.img(it.name) : it.url;
+function thumbs() {
+  $('thumbs').replaceChildren(...items.map((it, i) => {
+    const b = (t, l, f, off) => { const e = el('button', { type: 'button', textContent: t, disabled: !!off, onclick: () => { if (busy) return; dirty = true; f(); thumbs(); } }); e.setAttribute('aria-label', `${i + 1}번째 사진 ${l}`); return e; };
+    const swap = j => { [items[i], items[j]] = [items[j], items[i]]; };
+    return el('figure', {}, el('img', { src: src(it), alt: `${i + 1}번째 사진` }), el('div', {}, b('◀', '앞으로', () => swap(i - 1), !i), b('빼기', '빼기', () => items.splice(i, 1)), b('▶', '뒤로', () => swap(i + 1), i === items.length - 1)));
+  }));
+}
+$('files').onchange = async e => {
+  const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })); e.target.value = '';
+  if (busy || !fs.length) return;
+  if (items.length + fs.length > MAX) return msg('fm', `사진은 한 글에 ${MAX}장까지 올릴 수 있어요.`, true);
+  busy = dirty = true; $('sv').disabled = true; msg('fm', '사진을 준비하는 중이에요.');
+  try { for (const f of fs) { const blob = await shrink(f); items.push({ blob, url: URL.createObjectURL(blob) }); } msg('fm', ''); } catch (x) { msg('fm', x.message, true); }
+  busy = false; $('sv').disabled = false; thumbs();
+};
+function reset() { editing = null; items = []; dirty = false; $('form').reset(); $('da').value = today(); $('ft').textContent = '새 글 쓰기'; $('cc').hidden = true; thumbs(); }
+$('cc').onclick = () => { if (!busy) { reset(); msg('fm', ''); } };
+$('form').oninput = () => { dirty = true; };
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  busy = true; $('sv').disabled = true;
+  try {
+    for (let i = 0; i < items.length; i++) if (!items[i].name) { msg('fm', `사진을 올리는 중이에요 (${i + 1}/${items.length})`); items[i].name = await API.upload(items[i].blob); }
+    const names = items.map(i => i.name), old = editing, day = $('da').value;
+    await API.save({ title: $('ti').value.trim(), category: $('ca').value.trim(), body: $('bo').value.trim(), images: names, published_on: day }, old && old.id);
+    if (old) try { await API.dropImages(old.images.filter(n => !names.includes(n))); } catch (x) {}
+    reset(); msg('fm', day > today() ? `저장했어요. ${day}에 공개돼요.` : '저장했어요. 게시판에 바로 보여요.'); await rows();
+  } catch (x) { msg('fm', '저장하지 못했어요. ' + why(x), true); }
+  busy = false; $('sv').disabled = false;
+};
+async function rows() {
+  let list; try { list = await API.listAll(); } catch (x) { return $('rows').replaceChildren(el('li', { textContent: '목록을 불러오지 못했어요. ' + why(x) })); }
+  $('rows').replaceChildren(...(list.length ? list.map(p => el('li', {},
+    el('span', { className: 't' }, (p.category ? `[${p.category}] ` : '') + p.title, el('small', { className: p.published_on > today() ? 'wait' : '', textContent: p.published_on + (p.published_on > today() ? ' 공개 예정' : ' 공개') })),
+    el('button', { textContent: '고치기', onclick: () => edit(p) }), el('button', { textContent: '삭제', onclick: () => del(p) }))) : [el('li', { textContent: '아직 올린 글이 없어요.' })]));
+}
+function edit(p) {
+  if (busy || (dirty && !confirm('쓰던 내용이 사라져요. 계속할까요?'))) return;
+  reset(); editing = p; items = p.images.map(name => ({ name })); $('ti').value = p.title; $('ca').value = p.category; $('bo').value = p.body; $('da').value = p.published_on;
+  $('ft').textContent = '글 고치기'; $('cc').hidden = false; msg('fm', ''); thumbs(); $('ft').scrollIntoView();
+}
+async function del(p) {
+  if (busy || !confirm(`'${p.title}'을(를) 삭제할까요? 되돌릴 수 없어요.`)) return;
+  busy = true;
+  try { await API.remove(p.id); try { await API.dropImages(p.images); } catch (x) {} if (editing && editing.id === p.id) reset(); msg('fm', '삭제했어요.'); await rows(); } catch (x) { msg('fm', '삭제하지 못했어요. ' + why(x), true); }
+  busy = false;
+}
+$('login').onsubmit = async e => {
+  e.preventDefault(); msg('lm', '확인하는 중이에요.');
+  try { await API.login($('em').value.trim(), $('pw').value); $('pw').value = ''; msg('lm', ''); screen(); rows(); }
+  catch (x) { msg('lm', x.status === 400 ? '이메일이나 비밀번호가 맞지 않아요.' : '로그인하지 못했어요. ' + why(x), true); }
+};
+document.querySelectorAll('[data-show]').forEach(c => { c.onchange = () => { $(c.dataset.show).type = c.checked ? 'text' : 'password'; }; });
+$('fg').onclick = async () => {
+  const em = $('em').value.trim(); if (!em) { $('em').focus(); return msg('lm', '위에 이메일을 먼저 적어 주세요.', true); }
+  msg('lm', '메일을 보내는 중이에요.');
+  try { await API.recover(em); msg('lm', '메일을 보냈어요. 메일에 있는 링크를 누르면 새 비밀번호를 정할 수 있어요.'); }
+  catch (x) { msg('lm', x.status === 429 ? '메일을 너무 자주 보냈어요. 한 시간 뒤에 다시 해 주세요.' : '메일을 보내지 못했어요. ' + why(x), true); }
+};
+$('reset').onsubmit = async e => {
+  e.preventDefault(); msg('rm', '바꾸는 중이에요.');
+  try { await API.setPassword($('np').value); $('np').value = ''; resetting = false; screen(); msg('fm', '새 비밀번호로 바꿨어요. 이제 글을 쓸 수 있어요.'); rows(); }
+  catch (x) { msg('rm', API.loggedIn() ? '바꾸지 못했어요. ' + x.message : '링크 시간이 지났어요. 새로고침해서 메일을 다시 받아 주세요.', true); }
+};
+const back = new URLSearchParams(location.hash.slice(1));
+if (back.has('access_token') || back.has('error')) history.replaceState(null, '', location.pathname);
+if (API.ready && back.get('type') === 'recovery' && back.get('access_token')) { API.adopt(back); resetting = true; }
+$('lo').onclick = async () => { if (dirty && !confirm('쓰던 내용이 사라져요. 로그아웃할까요?')) return; await API.logout(); reset(); screen(); };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+reset(); screen(); if (back.has('error')) msg('lm', '메일 링크가 만료됐거나 이미 쓴 링크예요. 다시 받아 주세요.', true); if (API.ready && API.loggedIn() && !resetting) rows();
+</script>
+</body>
+</html>
