@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나만의 도서관</title>
-<meta name="claude:search" content="달빛이 드는 도서관 그림 아래 책장에서 고전을 골라 읽는 개인 도서관입니다. 한국과 외국 고전 서른두 권을 소설, 시, 옛이야기로 나누어 꽂았고, 책마다 여섯 장면의 그림과 글, 인물 소개, 원문 찾기 링크가 있습니다. 읽은 상태와 메모를 남기고, 산 책이나 웹소설을 링크와 함께 꽂을 수 있습니다.">
+<meta name="claude:search" content="달빛이 드는 도서관 그림 아래 책장에서 고전을 골라 읽는 개인 도서관입니다. 한국과 외국 고전 서른세 권을 소설, 시, 옛이야기, 역사로 나누어 꽂았고, 책마다 여섯 장면의 그림과 글, 인물 소개, 원문 찾기 링크가 있습니다. 읽은 상태와 메모를 남기고, 산 책이나 웹소설을 링크와 함께 꽂을 수 있습니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4ecda,#1b1a17);--card:light-dark(#fffaf0,#282621);--ink:light-dark(#22201c,#f0e8d6);--mut:light-dark(#625a4b,#b5ab98);--line:light-dark(#b9ad95,#575145);--wall:#1f4a4f;--deep:#143439;--red:#b8322a;--gold:#e0b04c;--serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
@@ -86,16 +86,16 @@ textarea{min-height:120px;resize:vertical;margin-block:12px 10px}
 <main id="book" class="in" hidden></main>
 <main id="form" class="in" hidden></main>
 <div id="toast" role="status" hidden></div>
-<script src="books.js"></script>
-<script src="art.js"></script>
+<script src="books.js?v=2"></script>
+<script src="art.js?v=2"></script>
 <script>
 {
 const ST=["읽고 싶어요","읽는 중","다 읽었어요"],SC=["#e0b04c","#ff8a78","#a8e0c8"],COL=["#a8322b","#2f6f86","#b9822b","#6a4c86","#4d7a52","#33476b"];
-const LAND=[["한국",["소설","옛이야기","시"]],["외국",["소설","옛이야기","시","희곡과 사상"]]];
+const LAND=[["한국",["소설","옛이야기","시","역사"]],["외국",["소설","옛이야기","시","희곡과 사상"]]];
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),web=u=>/^https?:\/\/[^\s]+$/i.test(u||"");
 /* 원문 찾기: 한국은 한국어 위키문헌, 중국은 중국어 위키문헌, 서양은 프로젝트 구텐베르크에서 제목으로 찾는다 */
 const ZH={noneo:"論語",samguk:"三國演義",seoyu:"西遊記",tangsi:"唐詩三百首"},EN={quixote:"Don Quixote",gulliver:"Gulliver's Travels",romeo:"Romeo and Juliet",pride:"Pride and Prejudice",miserables:"Les Miserables",crime:"Crime and Punishment",aesop:"Aesop's Fables",arabian:"Arabian Nights",odyssey:"Odyssey Homer",hamlet:"Hamlet",carol:"A Christmas Carol"},KO={sijo:"시조",sowol:"진달래꽃 김소월"};
-const src=b=>ZH[b.id]?["중국어 위키문헌에서 찾기","https://zh.wikisource.org/w/index.php?search="+encodeURIComponent(ZH[b.id]),"한문으로 된 원문이에요."]:EN[b.id]?["프로젝트 구텐베르크에서 찾기","https://www.gutenberg.org/ebooks/search/?query="+encodeURIComponent(EN[b.id]),"주로 영어로 된 글이에요."]:["위키문헌에서 찾기","https://ko.wikisource.org/w/index.php?search="+encodeURIComponent(KO[b.id]||b.t),"책에 따라 일부만 있거나 옛말, 한문으로 되어 있을 수 있어요."];
+const src=b=>b.id==="sillok"?["국사편찬위원회 실록 누리집","https://sillok.history.go.kr/","원문과 우리말 번역을 찾아볼 수 있어요."]:ZH[b.id]?["중국어 위키문헌에서 찾기","https://zh.wikisource.org/w/index.php?search="+encodeURIComponent(ZH[b.id]),"한문으로 된 원문이에요."]:EN[b.id]?["프로젝트 구텐베르크에서 찾기","https://www.gutenberg.org/ebooks/search/?query="+encodeURIComponent(EN[b.id]),"주로 영어로 된 글이에요."]:["위키문헌에서 찾기","https://ko.wikisource.org/w/index.php?search="+encodeURIComponent(KO[b.id]||b.t),"책에 따라 일부만 있거나 옛말, 한문으로 되어 있을 수 있어요."];
 
 /* ---------- 저장: 클로드에서는 내 계정 저장소, 다른 곳에서는 이 브라우저 ---------- */
 let mine=[],mark={},draft={},filt=-1,db=null,ok=false,at={};
@@ -149,7 +149,7 @@ addEventListener("resize",trim);
 /* ---------- 책 읽기 ---------- */
 let cur=null,step=()=>{};
 const side=b=>{const o=b.own?null:src(b);return`${b.p?`<section class="sec"><h2>${b.g[1]==="시"&&b.id!=="odyssey"?"시인":"나오는 인물"}</h2><div id="who">${b.p.map(p=>`<div>${portrait(p[2],p[3])}<section><h3>${p[0]}</h3><p>${p[1]}</p></section></div>`).join("")}</div></section>`:""}${b.l?`<blockquote><b>${b.l[0]}</b><span>${b.l[1]}</span></blockquote>`:""}
-<div class="two"><section>${b.own?`${web(b.u)?`<h2>읽으러 가기</h2><p><a class="btn go" href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">책 있는 곳 열기</a></p>`:`<h2>링크</h2><p>책을 산 곳이나 읽는 곳의 주소를 넣어 두면 여기서 바로 열 수 있어요.</p>`}<div class="row"><button id="edit">책 정보 고치기</button><button id="del">책장에서 빼기</button></div>`:`<h2>이 책은</h2><p>${b.n}</p><h2>생각해 보기</h2><p>${b.q}</p><h2>원문 읽기</h2><p><a class="btn" href="${esc(o[1])}" target="_blank" rel="noopener noreferrer">${o[0]}</a></p><p class="mut">${o[2]}</p>`}</section><section><h2>나의 기록</h2><div class="row" id="sts" role="group" aria-label="읽은 상태">${ST.map((t,i)=>`<button data-s="${i}">${t}</button>`).join("")}</div><textarea id="memo" aria-label="메모" placeholder="기억하고 싶은 장면이나 느낀 점을 적어 보세요"></textarea><button id="keep" class="go">메모 저장</button></section></div>`};
+<div class="two"><section>${b.own?`${web(b.u)?`<h2>읽으러 가기</h2><p><a class="btn go" href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">책 있는 곳 열기</a></p>`:`<h2>링크</h2><p>책을 산 곳이나 읽는 곳의 주소를 넣어 두면 여기서 바로 열 수 있어요.</p>`}<div class="row"><button id="edit">책 정보 고치기</button><button id="del">책장에서 빼기</button></div>`:`<h2>이 책은</h2><p>${b.n}</p><h2>생각해 보기</h2><p>${b.q}</p>${b.go?`<h2>이어서 보기</h2><p><a class="btn go" href="${esc(b.go[1])}" target="_blank" rel="noopener noreferrer">${b.go[0]}</a></p><p class="mut">${b.go[2]}</p>`:""}<h2>원문 읽기</h2><p><a class="btn" href="${esc(o[1])}" target="_blank" rel="noopener noreferrer">${o[0]}</a></p><p class="mut">${o[2]}</p>`}</section><section><h2>나의 기록</h2><div class="row" id="sts" role="group" aria-label="읽은 상태">${ST.map((t,i)=>`<button data-s="${i}">${t}</button>`).join("")}</div><textarea id="memo" aria-label="메모" placeholder="기억하고 싶은 장면이나 느낀 점을 적어 보세요"></textarea><button id="keep" class="go">메모 저장</button></section></div>`};
 const paintSt=()=>document.querySelectorAll("#sts button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.s===st(cur.id)));
 function book(b){
  cur=b;const n=b.s?.length||0;let i=Math.min(at[b.id]||0,Math.max(0,n-1));
