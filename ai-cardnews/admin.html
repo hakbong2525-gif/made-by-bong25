@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>글쓰기 - AI 하루 한 장</title>
-<link rel="stylesheet" href="style.css?v=20261228f">
+<link rel="stylesheet" href="style.css?v=20261228g">
 </head>
 <body>
 <div class="wrap">
@@ -47,7 +47,7 @@
 <label for="gur">게임 주소</label><input id="gur" maxlength="500" required placeholder="../neon-runner/ 또는 https://...">
 <p class="hint">이 저장소 안의 게임은 ../폴더이름/ 처럼 적고, 다른 곳의 게임은 https:// 로 시작하는 주소를 적어요.</p>
 <label for="gim">대표 그림 (없어도 돼요)</label><input id="gim" type="file" accept="image/*">
-<div class="two"><div><label for="gso">순서 (작은 수가 앞)</label><input id="gso" type="number" value="0" step="1"></div></div>
+<div class="two"><div><label for="gso">순서 (작은 수가 앞)</label><input id="gso" type="number" value="0" step="1"></div><div><label for="gbt">단추 글자 (비워 두면 '게임하기')</label><input id="gbt" maxlength="20"></div></div>
 <div class="acts"><button class="main" id="gsv">저장</button><button type="button" id="gcc" hidden>고치기 취소</button></div>
 <p class="msg" id="gm" role="status"></p>
 </form>
@@ -59,8 +59,8 @@
 </main>
 <footer><a href="./">홈페이지 보기</a></footer>
 </div>
-<script src="config.js?v=20261228f"></script>
-<script src="api.js?v=20261228f"></script>
+<script src="config.js?v=20261228g"></script>
+<script src="api.js?v=20261228g"></script>
 <script>
 const $ = i => document.getElementById(i);
 let resetting = false, items = [], editing = null, busy = false, dirty = false;
@@ -121,7 +121,7 @@ const gReset = () => { gEdit = null; $('gform').reset(); $('gso').value = 0; $('
 async function games() {
   let list; try { list = await API.games(); } catch (x) { return $('grows').replaceChildren(el('li', { textContent: '불러오지 못했어요. ' + why(x) })); }
   $('grows').replaceChildren(...(list.length ? list.map(g => el('li', {}, el('span', { className: 't' }, g.title, el('small', { textContent: g.url })),
-    el('button', { textContent: '고치기', onclick: () => { gEdit = g; $('gti').value = g.title; $('gde').value = g.description; $('gur').value = g.url; $('gso').value = g.sort; $('gft').textContent = '게임 고치기'; $('gcc').hidden = false; $('gform').scrollIntoView(); } }),
+    el('button', { textContent: '고치기', onclick: () => { gEdit = g; $('gti').value = g.title; $('gde').value = g.description; $('gur').value = g.url; $('gso').value = g.sort; $('gbt').value = g.button || ''; $('gft').textContent = '게임 고치기'; $('gcc').hidden = false; $('gform').scrollIntoView(); } }),
     el('button', { textContent: '삭제', onclick: async () => { if (!confirm(`'${g.title}' 게임을 목록에서 지울까요? 게임 파일은 그대로 남아요.`)) return; try { await API.dropGame(g.id); if (gEdit && gEdit.id === g.id) gReset(); await games(); } catch (x) { alert('삭제하지 못했어요. ' + why(x)); } } })))
     : [el('li', { textContent: '아직 올린 게임이 없어요.' })]));
 }
@@ -131,7 +131,7 @@ $('gform').onsubmit = async e => {
   if (!/^(https:\/\/|\.\.\/|\.\/|\/)/.test(url)) return msg('gm', '게임 주소는 https:// 나 ../ 로 시작해야 해요.', true);
   $('gsv').disabled = true; msg('gm', '저장하는 중이에요.');
   try {
-    const g = { title: $('gti').value.trim(), description: $('gde').value.trim(), url, sort: Number($('gso').value) || 0 };
+    const g = { title: $('gti').value.trim(), description: $('gde').value.trim(), url, sort: Number($('gso').value) || 0, button: $('gbt').value.trim() || null };
     const f = $('gim').files[0]; if (f) g.thumb = await API.upload(await shrink(f));
     await API.saveGame(g, gEdit && gEdit.id); gReset(); msg('gm', '저장했어요. 내가 만든 게임 화면에 바로 보여요.'); await games();
   } catch (x) { msg('gm', '저장하지 못했어요. ' + why(x), true); }
