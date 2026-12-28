@@ -13,7 +13,7 @@
     d = d && d[0]; if (!d) return;
     var n = function (x) { return Number(x).toLocaleString('ko-KR'); };
     box.style.whiteSpace = 'pre-line';
-    box.textContent = '방문자 오늘 ' + n(d.today) + ' · 전체 ' + n(d.total) + (d.views_total == null ? '' : '\n조회수 오늘 ' + n(d.views_today) + ' · 전체 ' + n(d.views_total));
+    box.textContent = '방문자 오늘 ' + n(d.today) + ' · 전체 ' + n(d.total) + (d.views_total == null ? '' : '\n조회수 ' + n(d.views_total));
     box.hidden = false;
   }).catch(function () {});
 })();
