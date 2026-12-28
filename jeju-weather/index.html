@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0723">
+<title>제주 날씨판</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0723;--ink:#f1eeff;--sub:#a9a0e6;--cy:#38e8ff;--hi:#ff8fa3;--lo:#8fc9ff;--ye:#ffd84d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+#board{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vmin;transition:transform 1s}
+#now{white-space:nowrap;position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font-size:6vmin;font-weight:700;font-variant-numeric:tabular-nums}
+#place{color:var(--sub)}
+#icon{font-size:20vmin;line-height:1.15}
+#temp{font-size:28vmin;font-weight:800;color:var(--cy);text-shadow:0 0 3vmin var(--cy);line-height:1}
+#desc{font-size:7vmin;margin:1vmin 0 2vmin}
+.row{display:flex;gap:6vmin;font-size:6vmin;margin-bottom:1.5vmin}
+#hi{color:var(--hi)}#lo{color:var(--lo)}
+#rain{font-size:5.5vmin;color:var(--ye)}
+#status{margin-top:2.5vmin;font-size:3.2vmin;color:var(--sub)}
+#status.warn{color:var(--ye)}
+.group{display:flex;flex-direction:column;align-items:center}
+@media (orientation:landscape){
+ #board{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:10vmin}
+ #temp{font-size:34vmin}
+ #status{width:100%}
+}
+#dim{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="board">
+ <div id="now"><span id="date"></span> <span id="clock">--:--</span> <span id="place">제주시</span></div>
+ <div class="group">
+  <div id="icon">⏳</div>
+ </div>
+ <div class="group">
+  <div id="temp">--°</div>
+  <div id="desc">날씨 불러오는 중</div>
+  <div class="row"><span id="hi">최고 --°</span><span id="lo">최저 --°</span></div>
+  <div id="rain">☔ 오늘 비 올 확률 --%</div>
+ </div>
+ <div id="status">화면을 한 번 누르면 전체 화면이 돼요</div>
+</div>
+<div id="dim"></div>
+<script>
+// 제주시 좌표. 서귀포는 33.2541, 126.5601
+var URL_ = "https://api.open-meteo.com/v1/forecast?latitude=33.4996&longitude=126.5312&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1";
+var lastOk = 0, lock = null;
+function $(id){return document.getElementById(id)}
+function look(code, day){
+  if(code===0) return [day?"☀️":"🌙","맑음"];
+  if(code<=2) return [day?"🌤️":"☁️","구름 조금"];
+  if(code===3) return ["☁️","흐림"];
+  if(code<=48) return ["🌫️","안개"];
+  if(code<=57) return ["🌦️","이슬비"];
+  if(code<=67) return ["🌧️","비"];
+  if(code<=77) return ["❄️","눈"];
+  if(code<=82) return ["🌧️","소나기"];
+  if(code<=86) return ["🌨️","소낙눈"];
+  return ["⛈️","천둥번개"];
+}
+function hm(d){return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function status(){
+  if(!lastOk) return;
+  var old = Date.now()-lastOk > 30*60000;
+  $("status").className = old ? "warn" : "";
+  $("status").textContent = (old?"연결이 끊겼어요. 지난 날씨예요 · ":"")+hm(new Date(lastOk))+" 갱신 · 자료 Open-Meteo.com";
+}
+var timer;
+function load(){
+  clearTimeout(timer);
+  var x = new XMLHttpRequest();
+  function fail(){
+    if(!lastOk){$("desc").textContent="인터넷 연결 확인 중";$("status").textContent="1분 뒤 다시 시도해요"}
+    status(); timer=setTimeout(load,60000);
+  }
+  x.open("GET", URL_+"&_="+Date.now());
+  x.timeout = 20000;
+  x.onload = function(){
+    try{
+      var j=JSON.parse(x.responseText), c=j.current, d=j.daily, w=look(c.weather_code,c.is_day);
+      var rain=d.precipitation_probability_max[0];
+      $("temp").textContent=Math.round(c.temperature_2m)+"°";
+      $("icon").textContent=w[0]; $("desc").textContent=w[1];
+      $("hi").textContent="최고 "+Math.round(d.temperature_2m_max[0])+"°";
+      $("lo").textContent="최저 "+Math.round(d.temperature_2m_min[0])+"°";
+      $("rain").textContent="☔ 오늘 비 올 확률 "+(rain==null?"--":rain)+"%";
+      lastOk=Date.now(); status(); timer=setTimeout(load,10*60000);
+    }catch(e){fail()}
+  };
+  x.onerror = x.ontimeout = fail;
+  x.send();
+}
+function tick(){
+  var n=new Date();
+  $("clock").textContent=hm(n)+":"+("0"+n.getSeconds()).slice(-2);
+  $("date").textContent=(n.getMonth()+1)+"/"+n.getDate()+"("+"일월화수목금토".charAt(n.getDay())+")";
+  // 밤 11시~아침 6시는 어둡게
+  $("dim").style.opacity = (n.getHours()>=23||n.getHours()<6) ? .6 : 0;
+  status();
+}
+function shift(){ // 화면 잔상 방지
+  $("board").style.transform="translate("+Math.round(Math.random()*12-6)+"px,"+Math.round(Math.random()*12-6)+"px)";
+}
+function keepAwake(){
+  if(navigator.wakeLock && !document.hidden){
+    navigator.wakeLock.request("screen").then(function(l){lock=l},function(){});
+  }
+}
+document.addEventListener("click",function(){
+  var el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(f && !document.fullscreenElement){try{f.call(el)}catch(e){}}
+  keepAwake();
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){keepAwake();load();tick()}});
+window.addEventListener("online",load);
+tick(); load(); keepAwake();
+setInterval(tick,1000);
+setInterval(shift,60000);
+</script>
+</body>
+</html>
