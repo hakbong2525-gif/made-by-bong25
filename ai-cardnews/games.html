@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내가 만든 게임 - AI 하루 한 장</title>
+<meta name="description" content="AI와 함께 직접 만든 게임을 모아 두었어요. 누르면 바로 해 볼 수 있어요.">
+<link rel="preconnect" href="https://dbdbbpjroiykqhlhhqtn.supabase.co" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261228f">
+</head>
+<body>
+<div class="wrap">
+<header><div class="hrow"><h1><a href="./">AI 하루 한 장</a></h1><span class="hbtns"><a class="btn hbtn" href="./">카드뉴스 보기</a><a class="btn hbtn" href="inquiry.html">문의 게시판</a></span></div><p>AI와 함께 직접 만든 게임이에요. 누르면 바로 해 볼 수 있어요.</p></header>
+<main>
+<h2 class="sec">내가 만든 게임</h2>
+<ul class="games" id="gl"></ul>
+<div class="note" id="note" role="status"><p>게임 목록을 불러오는 중이에요.</p></div>
+</main>
+<footer>made by bong25 · <a href="./">카드뉴스 보기</a> · <a href="inquiry.html">문의 게시판</a></footer>
+</div>
+<script src="config.js?v=20261228f"></script>
+<script src="api.js?v=20261228f"></script>
+<script>
+const $ = i => document.getElementById(i);
+const say = (a, b) => { $('note').hidden = !a; $('note').replaceChildren(...[a, b].filter(Boolean).map(t => el('p', { textContent: t }))); };
+const card = g => el('li', { className: 'game' },
+  el('a', { className: 'shot' + (g.thumb ? '' : ' none'), href: g.url, tabIndex: -1 }, g.thumb ? el('img', { src: API.img(g.thumb), alt: '', loading: 'lazy' }) : '🎮'),
+  el('div', { className: 'gt' }, el('h2', { textContent: g.title }), g.description ? el('p', { textContent: g.description }) : null,
+    el('a', { className: 'btn play', href: g.url, textContent: '게임하기 →' })));
+(async () => {
+  try { if (API.ready && API.visit) API.visit(); } catch (e) {}
+  if (!API.ready) return say('게임을 준비하고 있어요.');
+  let list; try { list = await API.games(); } catch (e) { return say('게임 목록을 불러오지 못했어요.', '잠시 뒤에 새로고침해 주세요.'); }
+  if (!list.length) return say('아직 올린 게임이 없어요.', '곧 직접 만든 게임을 올릴게요.');
+  say(); $('gl').replaceChildren(...list.map(card));
+})();
+try { showStats(); } catch (e) {}
+</script>
+</body>
+</html>
