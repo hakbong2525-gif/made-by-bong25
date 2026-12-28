@@ -86,7 +86,7 @@ textarea{min-height:120px;resize:vertical;margin-block:12px 10px}
 <main id="book" class="in" hidden></main>
 <main id="form" class="in" hidden></main>
 <div id="toast" role="status" hidden></div>
-<script src="books.js?v=2"></script>
+<script src="books.js?v=3"></script>
 <script src="art.js?v=2"></script>
 <script>
 {
@@ -149,7 +149,7 @@ addEventListener("resize",trim);
 /* ---------- 책 읽기 ---------- */
 let cur=null,step=()=>{};
 const side=b=>{const o=b.own?null:src(b);return`${b.p?`<section class="sec"><h2>${b.g[1]==="시"&&b.id!=="odyssey"?"시인":"나오는 인물"}</h2><div id="who">${b.p.map(p=>`<div>${portrait(p[2],p[3])}<section><h3>${p[0]}</h3><p>${p[1]}</p></section></div>`).join("")}</div></section>`:""}${b.l?`<blockquote><b>${b.l[0]}</b><span>${b.l[1]}</span></blockquote>`:""}
-<div class="two"><section>${b.own?`${web(b.u)?`<h2>읽으러 가기</h2><p><a class="btn go" href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">책 있는 곳 열기</a></p>`:`<h2>링크</h2><p>책을 산 곳이나 읽는 곳의 주소를 넣어 두면 여기서 바로 열 수 있어요.</p>`}<div class="row"><button id="edit">책 정보 고치기</button><button id="del">책장에서 빼기</button></div>`:`<h2>이 책은</h2><p>${b.n}</p><h2>생각해 보기</h2><p>${b.q}</p>${b.go?`<h2>이어서 보기</h2><p><a class="btn go" href="${esc(b.go[1])}" target="_blank" rel="noopener noreferrer">${b.go[0]}</a></p><p class="mut">${b.go[2]}</p>`:""}<h2>원문 읽기</h2><p><a class="btn" href="${esc(o[1])}" target="_blank" rel="noopener noreferrer">${o[0]}</a></p><p class="mut">${o[2]}</p>`}</section><section><h2>나의 기록</h2><div class="row" id="sts" role="group" aria-label="읽은 상태">${ST.map((t,i)=>`<button data-s="${i}">${t}</button>`).join("")}</div><textarea id="memo" aria-label="메모" placeholder="기억하고 싶은 장면이나 느낀 점을 적어 보세요"></textarea><button id="keep" class="go">메모 저장</button></section></div>`};
+<div class="two"><section>${b.own?`${web(b.u)?`<h2>읽으러 가기</h2><p><a class="btn go" href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">책 있는 곳 열기</a></p>`:`<h2>링크</h2><p>책을 산 곳이나 읽는 곳의 주소를 넣어 두면 여기서 바로 열 수 있어요.</p>`}<div class="row"><button id="edit">책 정보 고치기</button><button id="del">책장에서 빼기</button></div>`:`<h2>이 책은</h2><p>${b.n}</p><h2>생각해 보기</h2><p>${b.q}</p><h2>원문 읽기</h2><p><a class="btn" href="${esc(o[1])}" target="_blank" rel="noopener noreferrer">${o[0]}</a></p><p class="mut">${o[2]}</p>`}</section><section><h2>나의 기록</h2><div class="row" id="sts" role="group" aria-label="읽은 상태">${ST.map((t,i)=>`<button data-s="${i}">${t}</button>`).join("")}</div><textarea id="memo" aria-label="메모" placeholder="기억하고 싶은 장면이나 느낀 점을 적어 보세요"></textarea><button id="keep" class="go">메모 저장</button></section></div>`};
 const paintSt=()=>document.querySelectorAll("#sts button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.s===st(cur.id)));
 function book(b){
  cur=b;const n=b.s?.length||0;let i=Math.min(at[b.id]||0,Math.max(0,n-1));
