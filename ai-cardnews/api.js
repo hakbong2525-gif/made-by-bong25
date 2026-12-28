@@ -80,6 +80,6 @@ const writeErr = (e, n) => e.status === 401 || e.status === 403 || /row-level se
 function showStats() {
   const f = document.querySelector('footer'); if (!f || !API.ready || !API.stats) return;
   API.stats().then(r => { const x = Array.isArray(r) ? r[0] : r; if (!x) return;
-    const p = document.createElement('p'); p.className = 'stats'; const n = v => Number(v).toLocaleString('ko-KR'); p.style.whiteSpace = 'pre-line'; p.textContent = `방문자 오늘 ${n(x.today)} · 전체 ${n(x.total)}` + (x.views_total == null ? '' : `\n조회수 ${n(x.views_total)}`); f.appendChild(p);
+    const p = document.createElement('p'); p.className = 'stats'; const n = v => Number(v).toLocaleString('ko-KR'); p.textContent = `방문자 오늘 ${n(x.today)}명 · 전체 ${n(x.total)}명` + (x.views_total == null ? '' : ` · 조회수 ${n(x.views_total)}`); f.appendChild(p);
   }).catch(() => {});
 }
