@@ -76,10 +76,10 @@ const when = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', 
 // 남기기가 막혔을 때 쉬운 말로
 const writeErr = (e, n) => e.status === 401 || e.status === 403 || /row-level security/i.test(e.message) ? `오늘은 더 남길 수 없어요. 하루 ${n}개까지예요.` : e instanceof TypeError ? '인터넷 연결을 확인해 주세요.' : '남기지 못했어요. 잠시 뒤에 다시 해 주세요.';
 
-// 아래쪽 방문자 수 (오늘 · 전체, 사람 수)
+// 아래쪽 방문자 수(사람 수)와 조회수(열린 횟수)
 function showStats() {
   const f = document.querySelector('footer'); if (!f || !API.ready || !API.stats) return;
   API.stats().then(r => { const x = Array.isArray(r) ? r[0] : r; if (!x) return;
-    const p = document.createElement('p'); p.className = 'stats'; p.textContent = '방문자 오늘 ' + Number(x.today).toLocaleString('ko-KR') + ' · 전체 ' + Number(x.total).toLocaleString('ko-KR'); f.appendChild(p);
+    const p = document.createElement('p'); p.className = 'stats'; const n = v => Number(v).toLocaleString('ko-KR'); p.style.whiteSpace = 'pre-line'; p.textContent = `방문자 오늘 ${n(x.today)} · 전체 ${n(x.total)}` + (x.views_total == null ? '' : `\n조회수 오늘 ${n(x.views_today)} · 전체 ${n(x.views_total)}`); f.appendChild(p);
   }).catch(() => {});
 }
