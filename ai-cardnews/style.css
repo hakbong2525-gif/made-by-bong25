@@ -90,3 +90,9 @@ textarea{min-height:130px;resize:vertical}
 .posts li p{margin:4px 0 0;white-space:pre-line}
 .posts .empty{color:var(--sub)}
 .talk textarea{min-height:90px}
+/* 처음 온 분 안내 */
+.latest .open{margin-top:6px;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;font-family:'Do Hyeon','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:1.2}
+.latest:hover .open{background:#24496a}
+.sec{font-size:30px;margin:0 0 16px}
+.card .cnt{display:block;color:var(--blue);font-size:15px;margin-top:6px}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:14px}.card{flex-direction:row}.card .pic{flex:0 0 42%;aspect-ratio:4/5;height:auto}.card .row{flex:1;padding:12px 14px}.card h3{font-size:21px}.sec{font-size:26px}}
