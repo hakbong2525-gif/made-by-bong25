@@ -164,6 +164,22 @@ h2{font-size:24px}
 .qz .sc{font-size:44px}
 footer .links{gap:12px 20px}
 }
+/* 제주 날씨 상자 */
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:40px;position:relative;z-index:1}
+.hero-l{flex:1 1 auto;min-width:0}
+.wx{flex:0 0 260px;background:rgba(255,255,255,.06);border:1px solid rgba(241,237,228,.22);border-radius:10px;padding:20px 22px;text-align:center}
+.wx p{margin:0}
+.wx-top{display:flex;justify-content:space-between;font-size:14px;opacity:.8}
+.wx-main{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px}
+.wx-ic{font-size:44px;line-height:1}
+.wx-t{font:700 56px/1 "Noto Serif KR",serif;color:var(--gold)}
+.wx-d{font-size:18px;font-weight:500}
+.wx-r{display:flex;justify-content:center;gap:16px;margin-top:6px!important;font-size:15px}
+.wx-r .hi{color:#ffb3a7}.wx-r .lo{color:#a9d4ff}
+.wx-rain{font-size:15px;margin-top:4px!important}
+.wx-src{font-size:12px;opacity:.6;margin-top:10px!important}
+@media(max-width:900px){.hero-row{flex-direction:column;align-items:stretch;gap:28px}.wx{flex:none;width:100%;max-width:420px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;text-align:left;padding:16px 18px}
+.wx-top{grid-column:1/-1}.wx-main{grid-row:2/5;margin:8px 0 0;justify-content:flex-start}.wx-t{font-size:44px}.wx-ic{font-size:34px}.wx-d{margin-top:8px}.wx-r{justify-content:flex-start;margin-top:2px!important}.wx-rain{margin-top:2px!important}.wx-src{grid-column:1/-1;margin-top:8px!important}}
 </style>
 </head>
 <body>
@@ -174,10 +190,19 @@ footer .links{gap:12px 20px}
 </div></header>
 
 <main id="top">
-<div class="hero"><div class="wrap">
+<div class="hero"><div class="wrap hero-row"><div class="hero-l">
 <h1>나눔은 작은 시간에서<br>시작됩니다</h1>
 <p class="sub">자원봉사가 무엇인지, 어디서 시작할 수 있는지, 활동 중 안전은 어떻게 지켜지는지 한곳에 모았습니다.</p>
 <div class="cta"><a class="btn" href="#find">봉사활동 찾기</a><a class="btn ghost" href="#what">자원봉사란?</a><a class="btn ghost" href="#video">홍보영상</a><a class="btn ghost" href="#quiz">퀴즈게임</a></div>
+</div>
+<aside class="wx" id="wx" aria-label="제주 날씨">
+<p class="wx-top"><span>제주시 날씨</span><span id="wxTime"></span></p>
+<div class="wx-main"><span class="wx-ic" id="wxIcon" aria-hidden="true">⏳</span><span class="wx-t" id="wxTemp">--°</span></div>
+<p class="wx-d" id="wxDesc">날씨 불러오는 중</p>
+<p class="wx-r"><span class="hi" id="wxHi">최고 --°</span><span class="lo" id="wxLo">최저 --°</span></p>
+<p class="wx-rain" id="wxRain">☔ 오늘 비 올 확률 --%</p>
+<p class="wx-src">자료 Open-Meteo.com</p>
+</aside>
 </div></div>
 
 <div class="wrap nt-mo"><aside class="notice" aria-label="최신 공지사항"></aside></div>
@@ -387,6 +412,26 @@ document.addEventListener("click",function(e){if(hd.classList.contains("open")&&
 document.addEventListener("keydown",function(e){if(e.key==="Escape")menu(false)});
 window.addEventListener("resize",function(){if(window.innerWidth>760)menu(false)});
 window.addEventListener("hashchange",route);route();
+})();
+</script>
+<script>
+// 제주시 날씨 (Open-Meteo 공개 자료, 열쇠 없음). 10분마다 새로 받는다
+(function(){
+var U="https://api.open-meteo.com/v1/forecast?latitude=33.4996&longitude=126.5312&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1";
+function $(i){return document.getElementById(i)}
+function look(c,d){if(c===0)return[d?"☀️":"🌙","맑음"];if(c<=2)return[d?"🌤️":"☁️","구름 조금"];if(c===3)return["☁️","흐림"];if(c<=48)return["🌫️","안개"];if(c<=57)return["🌦️","이슬비"];if(c<=67)return["🌧️","비"];if(c<=77)return["❄️","눈"];if(c<=82)return["🌧️","소나기"];if(c<=86)return["🌨️","소낙눈"];return["⛈️","천둥번개"]}
+function hm(d){return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+var t;
+function load(){clearTimeout(t);
+ fetch(U).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var c=j.current,d=j.daily,w=look(c.weather_code,c.is_day),rain=d.precipitation_probability_max[0];
+  $("wxTemp").textContent=Math.round(c.temperature_2m)+"°";$("wxIcon").textContent=w[0];$("wxDesc").textContent=w[1];
+  $("wxHi").textContent="최고 "+Math.round(d.temperature_2m_max[0])+"°";$("wxLo").textContent="최저 "+Math.round(d.temperature_2m_min[0])+"°";
+  $("wxRain").textContent="☔ 오늘 비 올 확률 "+(rain==null?"--":rain)+"%";$("wxTime").textContent=hm(new Date())+" 기준";
+  t=setTimeout(load,600000);
+ }).catch(function(){if($("wxTemp").textContent==="--°")$("wxDesc").textContent="날씨를 불러오지 못했어요";t=setTimeout(load,60000)});
+}
+if($("wx"))load();
 })();
 </script>
 </body>
