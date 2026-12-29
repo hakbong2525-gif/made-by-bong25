@@ -1,22 +1,28 @@
 // 배경음악. 누르기 전에는 노래 파일을 받지도, 틀지도 않는다
 (function () {
-  var SONGS = ['만덕의 봄', '뭘 살까 크리스마스', '바다를 건넌 봄', '봄이 가기 전에', '제주 바람에 다정한 노래', '겨울비 전날', '다 네 덕분이야'];
+  // 목록을 못 불러왔을 때 쓰는 기본 노래
+  var songs = [['만덕의 봄', 1], ['바다를 건넌 봄', 3], ['봄이 가기 전에', 4], ['제주 바람에 다정한 노래', 5], ['겨울비 전날', 6], ['다 네 덕분이야', 7]]
+    .map(function (s) { return { title: s[0], file: 'bgm/0' + s[1] + '.m4a', volume: s[1] === 5 ? 0.2 : 0.35 }; });
   var box = document.getElementById('bgm'); if (!box) return;
   var play = document.getElementById('bgmPlay'), next = document.getElementById('bgmNext'), name = document.getElementById('bgmName');
-  var a = new Audio(), i = 0, fails = 0, on = false; a.preload = 'none'; a.volume = 0.35;
-  function show(t) { play.textContent = on ? '음악 끄기' : '음악 켜기'; name.textContent = t || (on ? '♪ ' + SONGS[i] : '노래 ' + SONGS.length + '곡'); next.hidden = !on; }
+  var a = new Audio(), i = 0, fails = 0, on = false, loaded = false; a.preload = 'none';
+  function show(t) {
+    box.hidden = !songs.length; if (!songs.length) return;
+    play.textContent = on ? '음악 끄기' : '음악 켜기'; name.textContent = t || (on ? '♪ ' + songs[i].title : '노래 ' + songs.length + '곡'); next.hidden = !on || songs.length < 2;
+  }
   function start() {
-    if (!a.src) a.src = 'bgm/0' + (i + 1) + '.m4a';
-    a.volume = i === 4 ? 0.2 : 0.35; // 5번 곡은 녹음 소리가 커서 낮춘다
-    on = true; show();
+    if (!loaded) { a.src = API.song(songs[i].file); loaded = true; }
+    a.volume = songs[i].volume; on = true; show();
     var p = a.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') { on = false; show(); } });
   }
-  function go() { i = (i + 1) % SONGS.length; a.src = 'bgm/0' + (i + 1) + '.m4a'; start(); }
+  function go() { i = (i + 1) % songs.length; loaded = false; start(); }
   play.onclick = function () { if (on) { on = false; a.pause(); show(); } else { fails = 0; start(); } };
   next.onclick = function () { fails = 0; go(); };
   a.onended = go;
   a.onplaying = function () { fails = 0; };
   a.onpause = function () { if (on && !a.ended) { on = false; show(); } };
-  a.onerror = function () { if (!on) return; if (++fails < SONGS.length) go(); else { on = false; a.removeAttribute('src'); show('노래를 불러오지 못했어요'); } };
-  box.hidden = false; show();
+  a.onerror = function () { if (!on) return; if (++fails < songs.length) go(); else { on = false; loaded = false; show('노래를 불러오지 못했어요'); } };
+  // 글쓰기 화면에서 정한 목록. 이미 틀고 있으면 건드리지 않는다
+  if (API.ready) API.songs().then(function (list) { if (!loaded) { songs = list.filter(function (s) { return s.shown; }); show(); } }).catch(function () {});
+  show();
 })();
