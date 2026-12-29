@@ -120,16 +120,18 @@ textarea{min-height:130px;resize:vertical}
 .wxs i{font-style:normal}.wxs .hi{color:var(--red)}.wxs .lo{color:var(--blue)}.wxs .rn,.wxs small{color:var(--sub)}
 .wxs small{font-size:11px}
 @media(max-width:1000px){.hrow{flex-wrap:wrap;row-gap:10px}.wxs{order:3;margin:2px 0 0}}
-/* 배경음악 */
-.bgm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
-.bgm span{font-weight:600}
 /* 작업 중인 작품에 붙이는 귤 */
 .game{position:relative}
 .game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
 .game:has(.wip) .play{margin-top:14px}
-/* 음악 단추: 귤 그림 */
-.bgm button{padding:0;border:0;background:none;border-radius:50%;line-height:0;transition:transform .15s}
-.bgm button:hover{background:none;transform:scale(1.06)}.bgm button:active{transform:scale(.95)}
-.bgm img{width:104px;height:auto;display:block}
-@media(max-width:640px){.bgm img{width:92px}}
-@media(prefers-reduced-motion:reduce){.bgm button{transition:none}}
+/* 귤 단추 */
+.ogs{display:flex;gap:18px;margin-top:16px}
+.og,button.og{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);text-decoration:none;font:600 16px/1.3 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;text-align:center}
+.og:hover,button.og:hover{background:none}
+.og img{width:104px;height:auto;display:block;transition:transform .15s}
+.og:hover img{transform:scale(1.06)}.og:active img{transform:scale(.95)}
+.bgm{display:flex;gap:18px}
+.song{font-weight:600;color:var(--ink)}.song:empty{display:none}
+.hbtns{align-items:center}
+@media(max-width:640px){.ogs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bgm{display:contents}.og img{width:100%;max-width:92px}.og,button.og{font-size:14px;justify-content:flex-start}.hbtns .og img{width:78px}}
+@media(prefers-reduced-motion:reduce){.og img{transition:none}}
