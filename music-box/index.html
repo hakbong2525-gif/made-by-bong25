@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나만의 음악상자</title>
+<meta name="description" content="제주와 김만덕, 봄과 겨울비를 담은 노래를 표지 그림, 가사와 함께 듣는 곳이에요.">
+<meta property="og:title" content="나만의 음악상자"><meta property="og:description" content="제주와 김만덕, 봄과 겨울비를 담은 노래를 가사와 함께 들어 보세요."><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/games/music-box.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#3b1f2b;--deep:#2a141e;--wood:#7a4a2b;--brass:#e0b04c;--ink:#f8efdf;--mut:#d3bcae;--serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--serif);line-height:1.3;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.in{max-width:1000px;margin:auto;padding:0 16px}
+h1{width:max-content;max-width:100%;margin:0 auto;padding:8px 28px 12px;background:var(--deep);border:4px solid #a5693f;border-top:0;border-radius:0 0 6px 6px;color:#f6dc9a;font-size:clamp(28px,6vw,44px)}
+/* 음악상자: 뚜껑 안쪽에 지금 노래, 아래에 도는 원통 */
+#box{margin-top:28px;border:10px solid var(--wood);border-radius:10px;background:var(--deep);overflow:hidden}
+#now{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding:24px;align-items:center}
+#cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:var(--wall)}
+#title{font-size:clamp(28px,5vw,42px)}#state{margin:0;color:var(--brass);font-weight:700}
+.seek{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:18px 0;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px}
+#seek{width:100%;height:32px;accent-color:var(--brass);margin:0;cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.ctl button{min-height:54px;padding:8px 18px;border-radius:8px;border:2px solid #a5693f;background:var(--wall);font-weight:700}
+.ctl #play{background:var(--brass);border-color:var(--brass);color:#2a141e;font-size:20px;padding-inline:28px}
+.ctl button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}
+#drum{height:62px;border-top:10px solid var(--wood);background:linear-gradient(#0009,transparent 35%,#fff3 50%,transparent 65%,#0009),radial-gradient(circle at 12px 10px,#6b4a12 0 3px,transparent 3.5px) 0 0/68px 34px,radial-gradient(circle at 44px 26px,#6b4a12 0 3px,transparent 3.5px) 0 0/92px 34px,#c99a3c;animation:turn 5s linear infinite paused}
+.on #drum{animation-play-state:running}
+@keyframes turn{to{background-position:0 0,0 -340px,0 -340px,0 0}}
+.part{margin:36px 0 14px;font-size:28px}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+#list button{display:flex;gap:14px;align-items:center;width:100%;height:100%;text-align:left;padding:10px;border:2px solid transparent;border-radius:8px;background:var(--deep)}
+#list button:hover{border-color:#a5693f}#list button[aria-current=true]{border-color:var(--brass)}
+#list img{width:76px;height:76px;object-fit:cover;border-radius:4px;flex:none}
+#list b{display:block;font:700 19px/1.35 var(--serif)}#list small{color:var(--mut);font-size:15px}#list [aria-current=true] small{color:var(--brass)}
+#ly{white-space:pre-line;font-size:19px;line-height:1.95;margin:0;max-width:34em}
+footer{margin-top:52px;padding:22px 0 36px;border-top:1px solid #6d4453;color:var(--mut);font-size:15px}footer a{color:inherit}footer p{margin:0}
+@media(max-width:680px){#now{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}#cover{max-height:46vh;aspect-ratio:auto;height:300px}.ctl button{flex:1 1 auto}.ctl #play{flex:1 0 100%}}
+@media(prefers-reduced-motion:reduce){#drum{animation:none}}
+</style></head><body>
+<div class="in">
+<h1>나만의 음악상자</h1>
+<main>
+<section id="box" aria-label="지금 노래">
+<div id="now"><img id="cover" alt=""><div><p id="state" role="status">노래를 불러오는 중이에요</p><h2 id="title"></h2>
+<div class="seek"><span id="t0">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="노래 위치"><span id="t1">0:00</span></div>
+<div class="ctl"><button id="play">노래 듣기</button><button id="prev">이전 곡</button><button id="next">다음 곡</button><button id="one" aria-pressed="false">한 곡만 반복</button></div></div></div>
+<div id="drum" aria-hidden="true"></div>
+</section>
+<h2 class="part">담긴 노래 <span id="cnt"></span></h2><ul id="list"></ul>
+<section id="lys" hidden><h2 class="part">가사</h2><p id="ly"></p></section>
+</main>
+<footer><p>made by bong25 · <a href="../ai-cardnews/">AI 하루 한 장</a> · <a href="../ai-cardnews/games.html">내가 만든 게임</a></p><p id="vstat" hidden></p></footer>
+</div>
+<script src="../ai-cardnews/config.js?v=20261228i"></script>
+<script src="../ai-cardnews/api.js?v=20261229c"></script>
+<script src="lyrics.js?v=1"></script>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), a = new Audio(); a.preload = 'none';
+  let songs = [], i = 0, on = false, fails = 0, one = false;
+  const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+  const src = f => f.startsWith('bgm/') ? '../ai-cardnews/' + f : API.song(f);
+  // 처음부터 있던 노래는 표지 그림이 있고, 나중에 올린 노래는 기본 그림을 쓴다
+  const cover = f => { const m = f.match(/^bgm\/(0[1-7])\.m4a$/); return m && m[1] !== '02' ? 'img/' + m[1] + '.jpg' : 'img/none.svg'; };
+  function draw() {
+    const s = songs[i]; $('title').textContent = s.title; $('cover').src = cover(s.file); $('state').textContent = on ? '지금 나오는 노래' : '눌러서 들어 보세요';
+    $('play').textContent = on ? '잠깐 멈추기' : '노래 듣기'; $('box').classList.toggle('on', on);
+    const t = (window.LYRICS || {})[s.file]; $('lys').hidden = !t; $('ly').textContent = t || '';
+    [...$('list').querySelectorAll('button')].forEach((b, k) => { b.setAttribute('aria-current', k === i); b.querySelector('small').textContent = k === i && on ? '나오는 중' : '눌러서 듣기'; });
+    document.title = (on ? '♪ ' + s.title + ' - ' : '') + '나만의 음악상자';
+    if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: 'BONG25', album: '나만의 음악상자', artwork: [{ src: new URL(cover(s.file), location.href).href }] });
+  }
+  function pick(k, go) { i = (k + songs.length) % songs.length; a.src = src(songs[i].file); $('seek').value = 0; $('t0').textContent = '0:00'; $('t1').textContent = '0:00'; go ? start() : draw(); }
+  function start() { if (!a.src) a.src = src(songs[i].file); a.volume = Math.min(1, songs[i].volume * 1.8); on = true; draw(); const p = a.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') { on = false; draw(); } }); }
+  const stop = () => { on = false; a.pause(); draw(); };
+  $('play').onclick = () => { fails = 0; on ? stop() : start(); };
+  $('prev').onclick = () => { fails = 0; pick(i - 1, true); }; $('next').onclick = () => { fails = 0; pick(i + 1, true); };
+  $('one').onclick = () => { one = !one; $('one').setAttribute('aria-pressed', one); };
+  a.onended = () => one ? start() : pick(i + 1, true);
+  a.onplaying = () => { fails = 0; }; a.onpause = () => { if (on && !a.ended && a.readyState > 0) { on = false; draw(); } };
+  a.onerror = () => { if (!on) return; if (++fails < songs.length) pick(i + 1, true); else { on = false; draw(); $('state').textContent = '노래를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; } };
+  a.ontimeupdate = () => { $('t0').textContent = mmss(a.currentTime); $('t1').textContent = mmss(a.duration); if (a.duration) $('seek').value = a.currentTime / a.duration * 1000; };
+  $('seek').oninput = () => { if (a.duration) a.currentTime = $('seek').value / 1000 * a.duration; };
+  if ('mediaSession' in navigator) for (const [k, f] of [['previoustrack', () => $('prev').click()], ['nexttrack', () => $('next').click()], ['play', start], ['pause', stop]]) try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {}
+  API.songs().then(l => {
+    songs = l.filter(s => s.shown); if (!songs.length) { $('box').hidden = true; $('cnt').textContent = '준비 중이에요'; return; }
+    $('cnt').textContent = songs.length + '곡';
+    $('list').replaceChildren(...songs.map((s, k) => el('li', {}, el('button', { onclick: () => { fails = 0; k === i && on ? stop() : k === i && a.src ? start() : pick(k, true); } }, el('img', { src: cover(s.file), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: s.title }), el('small'))))));
+    draw();
+  }).catch(() => { $('state').textContent = '노래 목록을 불러오지 못했어요. 새로고침해 주세요.'; });
+})();
+</script>
+<script src="visit.js?v=1"></script>
+</body></html>
