@@ -123,3 +123,7 @@ textarea{min-height:130px;resize:vertical}
 /* 배경음악 */
 .bgm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
 .bgm span{font-weight:600}
+/* 작업 중인 작품에 붙이는 귤 */
+.game{position:relative}
+.game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
+.game:has(.wip) .play{margin-top:14px}

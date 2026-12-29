@@ -2,8 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나만의 극장</title>
-<meta name="description" content="직접 만든 드라마와 영상을 모아 상영하는 곳이에요.">
-<meta property="og:title" content="나만의 극장"><meta property="og:description" content="직접 만든 드라마와 영상을 모아 상영하는 곳이에요."><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/games/theater.jpg">
+<meta name="description" content="그림과 글로 이어지는 이야기 드라마를 한 장면씩 넘겨 보는 곳이에요.">
+<meta property="og:title" content="나만의 극장"><meta property="og:description" content="그림과 글로 이어지는 이야기 드라마를 한 장면씩 넘겨 보는 곳이에요."><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/games/theater.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--wall:#1d2036;--deep:#13152a;--red:#a3262c;--dark:#6d1219;--gold:#e8bd5a;--ink:#f7f0e2;--mut:#b9bad0;--serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
@@ -22,6 +22,7 @@ h1{position:relative;z-index:3;width:max-content;max-width:100%;margin:0 auto 26
 #screen p{margin:6px 0 0;padding:0 14px;font-size:clamp(14px,2.4vw,18px)}#screen h2{font-size:clamp(20px,4.6vw,38px);padding:0 14px}
 #start{position:absolute;inset:auto 0 18px;margin:auto;width:max-content;min-height:54px;padding:8px 26px;border:0;border-radius:8px;background:var(--gold);color:#241a05;font-weight:700;font-size:19px}
 #seats{position:absolute;z-index:3;left:0;right:0;bottom:0;height:58px;background:radial-gradient(ellipse 30px 34px at 36px 40px,#3a1118 96%,transparent) 0 0/72px 58px;border-bottom:18px solid #3a1118}
+#line{text-align:center;font-size:21px;line-height:1.8;margin:24px auto 18px;max-width:34em;white-space:pre-line}.go{display:flex;justify-content:center;align-items:center;gap:16px}.go button{min-height:54px;padding:8px 22px;border:2px solid var(--gold);border-radius:8px;background:var(--deep);font-weight:700}.go #fwd{background:var(--gold);color:#241a05}.go button:disabled{opacity:.4;cursor:default}
 .part{margin:34px 0 14px;font-size:28px}
 #about{margin:22px 0 0;max-width:42em;white-space:pre-line}#name{font-size:30px}#info{color:var(--gold);font-weight:700;margin:0}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -33,27 +34,37 @@ footer{margin-top:44px;padding:22px 0 36px;border-top:1px solid #3b3f63;color:va
 </style></head><body>
 <main>
 <div id="stage"><h1>나만의 극장</h1><div class="cur l"></div><div class="cur r"></div>
-<div id="screen"><h2>첫 작품을 준비하고 있어요</h2><p>다 만들어지면 이 화면에서 상영해요.</p></div><div id="seats"></div></div>
+<div id="screen"><h2>첫 작품을 준비하고 있어요</h2><p>다 만들어지면 이 화면에서 한 장면씩 넘겨 볼 수 있어요.</p></div><div id="seats"></div></div>
 <div class="in">
+<section id="scene" hidden aria-live="polite"><p id="line"></p><div class="go"><button id="back">이전 장면</button><span id="page"></span><button id="fwd">다음 장면</button></div></section>
 <section id="now" hidden><div class="part"><p id="info"></p><h2 id="name"></h2></div><p id="about"></p></section>
 <section id="all" hidden><h2 class="part">상영 작품</h2><ul id="list"></ul></section>
 </div></main>
 <footer><div class="in"><p>made by bong25 · <a href="../ai-cardnews/">AI 하루 한 장</a> · <a href="../ai-cardnews/games.html">내가 만든 게임</a> · <a href="../music-box/">나만의 음악상자</a></p><p id="vstat" hidden></p></div></footer>
 <script src="../ai-cardnews/config.js?v=20261228i"></script>
-<script src="films.js?v=1"></script>
+<script src="films.js?v=2"></script>
 <script>
 (function () {
   const $ = i => document.getElementById(i), F = window.FILMS || [], mk = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k.filter(Boolean)); return e; };
   if (!F.length) return;
   const yt = u => (u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
   // 누르기 전에는 영상을 불러오지 않는다
+  let cur = null, at = 0;
+  function turn(n) {
+    at = Math.max(0, Math.min(cur.scenes.length - 1, n)); const s = cur.scenes[at], after = cur.scenes[at + 1];
+    $('screen').replaceChildren(mk('img', { src: s.img, alt: (at + 1) + '번째 장면' })); $('line').textContent = s.text || ''; $('page').textContent = (at + 1) + ' / ' + cur.scenes.length;
+    $('back').disabled = !at; $('fwd').textContent = after ? '다음 장면' : '처음부터 다시'; if (after) new Image().src = after.img;
+  }
+  $('back').onclick = () => turn(at - 1); $('fwd').onclick = () => turn(at === cur.scenes.length - 1 ? 0 : at + 1);
+  addEventListener('keydown', e => { if ($('scene').hidden) return; if (e.key === 'ArrowRight' && at < cur.scenes.length - 1) turn(at + 1); if (e.key === 'ArrowLeft') turn(at - 1); });
   function play(f) {
+    if (f.scenes) { cur = f; $('scene').hidden = false; $('now').hidden = true; return turn(0); }
     const id = yt(f.video);
     $('screen').replaceChildren(id ? mk('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0', title: f.title, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' })
       : mk('video', { src: f.video, controls: true, autoplay: true, playsInline: true, onerror: () => $('screen').replaceChildren(mk('h2', { textContent: '영상을 불러오지 못했어요' }), mk('p', { textContent: '잠시 뒤에 다시 눌러 주세요.' })) }));
   }
   function show(k) {
-    const f = F[k]; $('now').hidden = false; $('name').textContent = f.title; $('info').textContent = f.info || ''; $('about').textContent = f.about || '';
+    const f = F[k]; $('scene').hidden = true; $('now').hidden = false; $('name').textContent = f.title; $('info').textContent = f.info || ''; $('about').textContent = f.about || '';
     $('screen').replaceChildren(...[f.poster ? mk('img', { src: f.poster, alt: '' }) : mk('h2', { textContent: f.title }), mk('button', { id: 'start', textContent: '▶ 상영 시작', onclick: () => play(f) })]);
     [...$('list').querySelectorAll('button')].forEach((b, n) => b.setAttribute('aria-current', n === k));
   }

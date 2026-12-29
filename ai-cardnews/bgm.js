@@ -1,7 +1,7 @@
 // 배경음악. 누르기 전에는 노래 파일을 받지도, 틀지도 않는다
 (function () {
   // 목록을 못 불러왔을 때 쓰는 기본 노래
-  var songs = [['만덕의 봄', 1], ['바다를 건넌 봄', 3], ['봄이 가기 전에', 4], ['제주 바람에 다정한 노래', 5], ['겨울비 전날', 6], ['다 네 덕분이야', 7]]
+  var songs = [['겨울비 전날', 6], ['다 네 덕분이야', 7], ['봄이 가기 전에', 4], ['제주 바람에 다정한 노래', 5], ['만덕의 봄', 1], ['바다를 건넌 봄', 3]]
     .map(function (s) { return { title: s[0], file: 'bgm/0' + s[1] + '.m4a', volume: s[1] === 5 ? 0.2 : 0.35 }; });
   var box = document.getElementById('bgm'); if (!box) return;
   var play = document.getElementById('bgmPlay'), next = document.getElementById('bgmNext'), name = document.getElementById('bgmName');
