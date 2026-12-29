@@ -127,3 +127,9 @@ textarea{min-height:130px;resize:vertical}
 .game{position:relative}
 .game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
 .game:has(.wip) .play{margin-top:14px}
+/* 음악 단추: 귤 그림 */
+.bgm button{padding:0;border:0;background:none;border-radius:50%;line-height:0;transition:transform .15s}
+.bgm button:hover{background:none;transform:scale(1.06)}.bgm button:active{transform:scale(.95)}
+.bgm img{width:104px;height:auto;display:block}
+@media(max-width:640px){.bgm img{width:92px}}
+@media(prefers-reduced-motion:reduce){.bgm button{transition:none}}
