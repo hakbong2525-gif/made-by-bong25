@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap');
 :root{--sky:#cfe8f7;--paper:#fff;--ink:#17324a;--sub:#47637a;--line:#a9cbe0;--red:#c8322b;--blue:#1f62b5;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -134,3 +134,7 @@ textarea{min-height:130px;resize:vertical}
 @media(max-width:640px){.bgm img{width:92px}}
 @media(prefers-reduced-motion:reduce){.bgm button{transition:none}}
 .bgm span{flex:1 0 100%}.bgm span:empty{display:none}
+/* 지금 나오는 노래: 귤 띠 그림 위에 제목을 글자로 얹는다 */
+.bgm .strip{--w:min(400px,calc(100vw - 40px));flex:none;width:var(--w);aspect-ratio:1000/351;background:url(img/bgm-title.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:calc(var(--w)*0.1631) calc(var(--w)*0.2512) calc(var(--w)*0.1012) calc(var(--w)*0.2528);font:400 calc(var(--w)*.68/var(--n))/1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;white-space:nowrap;color:#fff6dc;text-shadow:2px 0 #6e3a18,-2px 0 #6e3a18,0 2px #6e3a18,0 -2px #6e3a18,1.5px 1.5px #6e3a18,-1.5px 1.5px #6e3a18,1.5px -1.5px #6e3a18,-1.5px -1.5px #6e3a18}
+.bgm:has(.strip){row-gap:4px}
+.bgm:has(.strip)::before{content:'';order:1;flex:0 0 100%}.bgm .strip{order:2}

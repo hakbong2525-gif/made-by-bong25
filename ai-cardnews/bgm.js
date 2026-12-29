@@ -8,7 +8,7 @@
   var a = new Audio(), i = 0, fails = 0, on = false, loaded = false; a.preload = 'none';
   function show(t) {
     box.hidden = !songs.length; if (!songs.length) return;
-    var img = play.firstElementChild; img.src = on ? 'img/bgm-off.png?v=2' : 'img/bgm-on.png'; img.alt = on ? '음악 끄기' : '음악 켜기'; name.textContent = t || (on ? '♪ 지금 나오는 노래: ' + songs[i].title : ''); next.hidden = !on || songs.length < 2;
+    var img = play.firstElementChild; img.src = on ? 'img/bgm-off.png?v=2' : 'img/bgm-on.png'; img.alt = on ? '음악 끄기' : '음악 켜기'; var s = t || (on ? songs[i].title : ''); name.textContent = s && !t ? '♪ ' + s : s; name.className = s && !t ? 'strip' : ''; name.style.setProperty('--n', Math.max(9, name.textContent.length)); next.hidden = !on || songs.length < 2;
   }
   function start() {
     if (!loaded) { a.src = API.song(songs[i].file); loaded = true; }
