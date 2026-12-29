@@ -5,26 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 하루 한 장</title>
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
-<meta property="og:type" content="website"><meta property="og:title" content="AI 하루 한 장"><meta property="og:description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다."><meta property="og:url" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/"><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/ui/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="img/ui/icon.png"><link rel="apple-touch-icon" href="img/ui/icon-180.png">
 <link rel="preconnect" href="https://dbdbbpjroiykqhlhhqtn.supabase.co" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261229u">
+<link rel="icon" type="image/png" href="img/ui/icon.png"><link rel="apple-touch-icon" href="img/ui/icon-180.png">
+<link rel="stylesheet" href="style.css?v=20261229w">
 </head>
 <body>
 <div class="wrap">
-<header class="home"><h1 class="brand"><a href="./"><img class="mas" src="img/ui/mascot.webp" alt="" width="360" height="360"><img class="sign" src="img/ui/title.webp" alt="AI 하루 한 장" width="1200" height="273"></a></h1>
-<p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p>
-<p class="lead">AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p>
-<div class="bgm" id="bgm" role="group" aria-label="배경음악" hidden><button id="bgmPlay"><img src="img/bgm-on.png?v=4" alt="음악 켜기" width="380" height="332"></button><p id="bgmName" aria-live="polite">음악 켜기</p><button id="bgmNext"><img src="img/bgm-next.png?v=4" alt="다음 곡 듣기" width="380" height="332"></button></div>
-<nav class="obs" aria-label="바로 가기"><button class="first" id="first" hidden><img src="img/ui/first.webp" alt="처음 오셨나요? 소개편부터 보기" width="900" height="216"></button><a class="ob" href="inquiry.html"><span>문의 게시판</span></a><a class="ob" href="games.html"><span>내가 만든 것들</span></a></nav></header>
+<header><div class="hrow"><h1 class="brand"><a href="./"><img src="img/ui/mascot.webp" alt="" width="360" height="360">AI 하루 한 장</a></h1><p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p><span class="hbtns"><a class="btn hbtn" href="inquiry.html">문의 게시판</a><a class="btn hbtn" href="games.html">내가 만든 게임</a></span></div><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p>
+<div class="bgm" id="bgm" role="group" aria-label="배경음악" hidden><button id="bgmPlay"><img src="img/bgm-on.png?v=4" alt="음악 켜기" width="380" height="332"></button><p id="bgmName" aria-live="polite">음악 켜기</p><button id="bgmNext"><img src="img/bgm-next.png?v=4" alt="다음 곡 듣기" width="380" height="332"></button></div></header>
 <main>
 <div id="latest"></div>
 <div class="chips" id="chips" hidden></div>
-<h2 class="sec strip" id="past" hidden><img src="img/ui/past.webp" alt="지난 카드뉴스" width="900" height="202"></h2>
+<h2 class="sec" id="past" hidden>지난 카드뉴스</h2>
 <ul class="grid" id="grid"></ul>
 <div class="note" id="note" role="status"><p>카드뉴스를 불러오는 중이에요.</p></div>
 </main>
-<footer>made by bong25 · <a href="inquiry.html">문의 게시판</a> · <a href="games.html">내가 만든 것들</a> · <a href="admin.html">글쓰기</a></footer>
+<footer>made by bong25 · <a href="inquiry.html">문의 게시판</a> · <a href="games.html">내가 만든 게임</a> · <a href="admin.html">글쓰기</a></footer>
 </div>
 <dialog id="view" aria-labelledby="vt">
 <div class="bar"><span id="num" aria-live="polite"></span><button id="close">닫기</button></div>
@@ -53,9 +49,6 @@ function draw() {
   $('grid').replaceChildren(...list.slice(1).map(p => el('li', {}, el('button', { className: 'card', onclick: () => go(p) }, pic(p),
     el('span', { className: 'row' }, leaf(p.published_on), el('span', {}, series(p), el('h3', { textContent: p.title }), p.images.length > 1 ? el('small', { className: 'cnt', textContent: `${p.images.length}장 · 눌러서 보기` }) : null))))));
   $('past').hidden = list.length < 2;
-  // 처음 온 분은 소개편부터 (없으면 가장 먼저 올린 편)
-  const intro = posts.find(p => p.title.startsWith('소개편')) || posts[posts.length - 1];
-  $('first').hidden = !intro; $('first').onclick = () => go(intro);
   const names = [...new Set(posts.map(p => p.series).filter(Boolean))];
   $('chips').hidden = names.length < 2;
   $('chips').replaceChildren(...['', ...names].map(n => { const b = el('button', { textContent: n || '전체', onclick: () => { pick = n; draw(); } }); b.setAttribute('aria-pressed', pick === n); return b; }));

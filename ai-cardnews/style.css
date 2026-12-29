@@ -136,38 +136,16 @@ header .bgm p{position:absolute;left:27.07%;right:27.21%;top:45.93%;height:25.49
 .bgm:not(.on) #bgmPlay::after{content:'';position:absolute;top:0;left:0;width:calc(var(--w)*.96);height:100%}
 @keyframes tong{0%,55%,100%{transform:none}65%{transform:translateY(-3.5%) scale(1.01,.995)}76%{transform:none}85%{transform:translateY(-1.5%)}93%{transform:none}}
 @media(prefers-reduced-motion:reduce){.bgm img{animation:none}}
-/* 귤 꾸미기: 간판, 날씨 칸, 단추, 제목 띠, 바닥 */
-header.home,header.sub{padding:18px 0 26px;display:grid;gap:12px 24px;align-items:center}
-.lead{margin:0;color:var(--sub)}
-.brand{font-size:0;line-height:0;margin:0}
-.brand a{display:flex;align-items:center;gap:6px}
-.brand .mas{width:15.5%;height:auto;flex:none;transform-origin:50% 90%;animation:hello 5s ease-in-out infinite}
-.brand .sign{flex:1;min-width:0;width:100%;height:auto}
+/* 제목 앞 캐릭터 */
+.brand a{display:inline-flex;align-items:center;gap:8px}
+.brand img{width:1.5em;height:1.5em;flex:none;transform-origin:50% 90%;animation:hello 5s ease-in-out infinite}
 @keyframes hello{0%,70%,100%{transform:none}76%{transform:rotate(-5deg)}83%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}}
-header.home{grid-template-columns:minmax(0,1fr) 312px}
-header.home .lead{grid-column:1/-1}
-header.home .bgm{margin:0}
-.wxs{margin:0;width:312px;aspect-ratio:800/362;order:0;border:0;border-radius:0;background:url(img/ui/weather.webp) center/100% 100% no-repeat;padding:30px 34px 12px 36px;justify-content:center;align-content:center}
-.wxs .wi{font-size:30px}.wxs .bot{flex-wrap:nowrap}
-.obs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-header.home .obs{width:312px}
-header.sub{grid-template-columns:minmax(0,1fr) 400px}header.sub .lead{grid-column:1/-1}
-.ob{--h:1;display:block;container-type:inline-size;text-decoration:none;color:#fff6dc}
-.ob span{display:flex;align-items:center;justify-content:center;aspect-ratio:700/178;padding:4.4cqw 5cqw 0 21cqw;background:url(img/ui/btn.webp) center/100% 100% no-repeat;font:400 10.6cqw/1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;white-space:nowrap;text-shadow:1.5px 0 #6e3a18,-1.5px 0 #6e3a18,0 1.5px #6e3a18,0 -1.5px #6e3a18,1px 1px #6e3a18,-1px 1px #6e3a18,1px -1px #6e3a18,-1px -1px #6e3a18}
-.ob span,.first img{transition:transform .15s}.ob:hover span,.first:hover img{transform:scale(1.03)}.ob:active span,.first:active img{transform:scale(.97)}
-button.first{grid-column:1/-1;padding:0;border:0;background:none;min-height:0;line-height:0;border-radius:999px}button.first:hover{background:none}
-.first img{width:100%;height:auto;display:block}
-.sec.strip{line-height:0;margin-bottom:20px}.sec.strip img{width:min(440px,100%);height:auto}
-footer{padding-bottom:20px}
-.ground{height:190px;background:url(img/ui/ground.webp) center bottom/auto 100% repeat-x}
-@media(max-width:860px){header.home,header.sub{grid-template-columns:minmax(0,1fr);padding:12px 0 20px;gap:10px;justify-items:center}
-header .brand{width:100%}header.home .lead{display:none}header .obs,header.home .obs{width:100%;max-width:460px}header.sub .lead{justify-self:start}
-.wxs{width:min(300px,100%);order:5;padding-top:28px}.ground{height:120px}}
-@media(prefers-reduced-motion:reduce){.brand .mas{animation:none}.ob span,.first img{transition:none}}
-.wxs small{font-size:10px}
-/* 휴대폰 첫 화면: 간판, 음악, 단추, 오늘 카드뉴스, 날씨, 지난 카드뉴스 순서 */
-@media(max-width:860px){.wrap:has(header.home){display:flex;flex-direction:column;padding-top:12px}
-header.home,header.home+main{display:contents}
-header.home .bgm{order:1;align-self:center;margin-top:8px}header.home .obs{order:2;align-self:center;margin:10px 0 18px}
-#latest{order:3}#latest .latest{margin-bottom:22px}.wxs{order:4;align-self:center;margin-bottom:30px}#chips{order:5}#past{order:6}#grid{order:7}#note{order:3}.wrap>footer{order:8}}
-body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.ground)>.wrap{width:100%}.ground{margin-top:auto;flex:none}
+/* 날씨 상자 */
+header .wxs{width:300px;max-width:100%;aspect-ratio:800/362;border:0;border-radius:0;background:url(img/ui/weather.webp) center/100% 100% no-repeat;padding:28px 32px 12px 34px;justify-content:center;align-content:center}
+.wxs .wi{font-size:30px}.wxs small{font-size:10px}
+/* 맨 아래 귤나무와 돌담 */
+.ground{height:190px;background:url(img/ui/ground.webp) center bottom/auto 100% repeat-x;margin-top:auto;flex:none}
+body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.ground)>.wrap{width:100%}
+@media(max-width:640px){.ground{height:120px}header{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){.brand img{animation:none}}
+@media(min-width:1001px){.brand a{gap:4px}.brand img{width:1.35em;height:1.35em}header .wxs{width:280px;padding:26px 28px 10px 30px}}@media(max-width:1100px){.hrow{flex-wrap:wrap;row-gap:10px}header .wxs{order:3;margin:2px 0 0}}
