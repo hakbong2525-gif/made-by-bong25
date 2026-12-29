@@ -133,3 +133,4 @@ textarea{min-height:130px;resize:vertical}
 .bgm img{width:104px;height:auto;display:block}
 @media(max-width:640px){.bgm img{width:92px}}
 @media(prefers-reduced-motion:reduce){.bgm button{transition:none}}
+.bgm span{flex:1 0 100%}.bgm span:empty{display:none}
