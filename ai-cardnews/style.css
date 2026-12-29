@@ -125,14 +125,14 @@ textarea{min-height:130px;resize:vertical}
 .game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
 .game:has(.wip) .play{margin-top:14px}
 /* 귤 음악상자: 띠 그림 위 왼쪽에 켜기·끄기 귤, 가운데에 제목, 오른쪽에 다음 곡 귤 */
-.bgm{--w:min(440px,calc(100vw - 40px));--o:#6e3a18;position:relative;width:var(--w);aspect-ratio:1000/351;margin-top:12px;background:url(img/bgm-strip.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:calc(var(--w)*.065) calc(var(--w)*.255) 0 calc(var(--w)*.27)}
-header .bgm p{margin:0;white-space:nowrap;font:400 calc(var(--w)*.62/var(--n,9))/1.1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;color:#fff6dc;text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.5px 1.5px var(--o),-1.5px 1.5px var(--o),1.5px -1.5px var(--o),-1.5px -1.5px var(--o)}
-.bgm button{position:absolute;top:calc(var(--w)*.056);left:calc(var(--w)*.028);width:calc(var(--w)*.24);min-height:0;padding:0;border:0;border-radius:50%;background:none;line-height:0;z-index:1}
+.bgm{--w:min(440px,calc(100vw - 40px));--o:#6e3a18;position:relative;width:var(--w);aspect-ratio:1000/351;margin-top:12px;background:url(img/bgm-strip.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:calc(var(--w)*.065) calc(var(--w)*.28) 0 calc(var(--w)*.28)}
+header .bgm p{margin:0;white-space:nowrap;font:400 calc(var(--w)*.58/var(--n,9))/1.1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;color:#fff6dc;text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.5px 1.5px var(--o),-1.5px 1.5px var(--o),1.5px -1.5px var(--o),-1.5px -1.5px var(--o)}
+.bgm button{position:absolute;top:calc(var(--w)*.064);left:calc(var(--w)*.016);width:calc(var(--w)*.277);min-height:0;padding:0;border:0;border-radius:50%;background:none;line-height:0;z-index:1}
 .bgm button:hover{background:none}
-.bgm #bgmNext{left:auto;right:calc(var(--w)*.02)}
-.bgm img{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 3px #7a2f0088);animation:tong 2.4s ease-in-out infinite}
+.bgm #bgmNext{left:auto;right:calc(var(--w)*.016)}
+.bgm img{width:100%;height:auto;display:block;animation:tong 2.4s ease-in-out infinite}
 .bgm #bgmNext img{animation-delay:.5s}
 .bgm button:hover img{animation:none;transform:scale(1.07)}.bgm button:active img{animation:none;transform:scale(.94)}
-.bgm:not(.on) #bgmPlay::after{content:'';position:absolute;top:0;left:calc(var(--w)*-.028);width:var(--w);height:calc(var(--w)*.29)}
+.bgm:not(.on) #bgmPlay::after{content:'';position:absolute;top:0;left:calc(var(--w)*-.016);width:var(--w);height:calc(var(--w)*.29)}
 @keyframes tong{0%,55%,100%{transform:none}65%{transform:translateY(-5%) scale(1.02,.99)}76%{transform:none}85%{transform:translateY(-2%)}93%{transform:none}}
 @media(prefers-reduced-motion:reduce){.bgm img{animation:none}}
