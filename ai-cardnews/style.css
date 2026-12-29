@@ -124,13 +124,15 @@ textarea{min-height:130px;resize:vertical}
 .game{position:relative}
 .game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
 .game:has(.wip) .play{margin-top:14px}
-/* 귤 음악상자: 띠 그림 위에 제목과 단추를 얹는다 */
-.bgm{--w:min(440px,calc(100vw - 40px));--o:#6e3a18;position:relative;width:var(--w);aspect-ratio:1000/351;margin-top:12px;background:url(img/bgm-strip.png) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.022);padding:calc(var(--w)*.065) calc(var(--w)*.235) 0 calc(var(--w)*.253)}
-header .bgm p,.bgm:not(.on) button{margin:0;white-space:nowrap;font-family:Jua,'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;line-height:1.1;color:#fff6dc;text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.5px 1.5px var(--o),-1.5px 1.5px var(--o),1.5px -1.5px var(--o),-1.5px -1.5px var(--o)}
-.bgm p{font-size:calc(var(--w)*.66/var(--n,9))}.bgm p:empty{display:none}
-.bgm:not(.on) button{font-size:calc(var(--w)*.078);min-height:0;padding:0;border:0;background:none}
-.bgm:not(.on) #bgmPlay::after{content:'';position:absolute;inset:0;border-radius:999px}
-.bgm .ctl{display:flex;gap:8px}
-.bgm.on button{position:relative;font:400 clamp(16px,calc(var(--w)*.043),19px)/1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;min-height:34px;padding:0 13px;border:2px solid #1f7d70;border-radius:999px;background:#ffe27a;color:#4a2608;white-space:nowrap}
-.bgm.on button::after{content:'';position:absolute;inset:-7px -3px}
-.bgm.on button:hover{background:#fff0b0}
+/* 귤 음악상자: 띠 그림 위 왼쪽에 켜기·끄기 귤, 가운데에 제목, 오른쪽에 다음 곡 귤 */
+.bgm{--w:min(440px,calc(100vw - 40px));--o:#6e3a18;position:relative;width:var(--w);aspect-ratio:1000/351;margin-top:12px;background:url(img/bgm-strip.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:calc(var(--w)*.065) calc(var(--w)*.255) 0 calc(var(--w)*.27)}
+header .bgm p{margin:0;white-space:nowrap;font:400 calc(var(--w)*.62/var(--n,9))/1.1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;color:#fff6dc;text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.5px 1.5px var(--o),-1.5px 1.5px var(--o),1.5px -1.5px var(--o),-1.5px -1.5px var(--o)}
+.bgm button{position:absolute;top:calc(var(--w)*.056);left:calc(var(--w)*.028);width:calc(var(--w)*.24);min-height:0;padding:0;border:0;border-radius:50%;background:none;line-height:0;z-index:1}
+.bgm button:hover{background:none}
+.bgm #bgmNext{left:auto;right:calc(var(--w)*.02)}
+.bgm img{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 3px #7a2f0088);animation:tong 2.4s ease-in-out infinite}
+.bgm #bgmNext img{animation-delay:.5s}
+.bgm button:hover img{animation:none;transform:scale(1.07)}.bgm button:active img{animation:none;transform:scale(.94)}
+.bgm:not(.on) #bgmPlay::after{content:'';position:absolute;top:0;left:calc(var(--w)*-.028);width:var(--w);height:calc(var(--w)*.29)}
+@keyframes tong{0%,55%,100%{transform:none}65%{transform:translateY(-5%) scale(1.02,.99)}76%{transform:none}85%{transform:translateY(-2%)}93%{transform:none}}
+@media(prefers-reduced-motion:reduce){.bgm img{animation:none}}
