@@ -6,11 +6,12 @@
 <title>AI 하루 한 장</title>
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
 <link rel="preconnect" href="https://dbdbbpjroiykqhlhhqtn.supabase.co" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261228i">
+<link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
 <div class="wrap">
-<header><div class="hrow"><h1><a href="./">AI 하루 한 장</a></h1><p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p><span class="hbtns"><a class="btn hbtn" href="inquiry.html">문의 게시판</a><a class="btn hbtn" href="games.html">내가 만든 게임</a></span></div><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p></header>
+<header><div class="hrow"><h1><a href="./">AI 하루 한 장</a></h1><p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p><span class="hbtns"><a class="btn hbtn" href="inquiry.html">문의 게시판</a><a class="btn hbtn" href="games.html">내가 만든 게임</a></span></div><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p>
+<div class="bgm" id="bgm" role="group" aria-label="배경음악" hidden><button id="bgmPlay">음악 켜기</button><span id="bgmName" aria-live="polite"></span><button id="bgmNext" hidden>다음 곡</button></div></header>
 <main>
 <div id="latest"></div>
 <div class="chips" id="chips" hidden></div>
@@ -123,5 +124,6 @@ function load(){clearTimeout(t);
 if(g("wx"))load();
 })();
 </script>
+<script src="bgm.js?v=20261229b"></script>
 </body>
 </html>
