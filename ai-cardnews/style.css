@@ -120,21 +120,17 @@ textarea{min-height:130px;resize:vertical}
 .wxs i{font-style:normal}.wxs .hi{color:var(--red)}.wxs .lo{color:var(--blue)}.wxs .rn,.wxs small{color:var(--sub)}
 .wxs small{font-size:11px}
 @media(max-width:1000px){.hrow{flex-wrap:wrap;row-gap:10px}.wxs{order:3;margin:2px 0 0}}
-/* 배경음악 */
-.bgm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
-.bgm span{font-weight:600}
 /* 작업 중인 작품에 붙이는 귤 */
 .game{position:relative}
 .game .wip{position:absolute;right:12px;bottom:10px;width:76px;height:auto}
 .game:has(.wip) .play{margin-top:14px}
-/* 음악 단추: 귤 그림 */
-.bgm button{padding:0;border:0;background:none;border-radius:50%;line-height:0;transition:transform .15s}
-.bgm button:hover{background:none;transform:scale(1.06)}.bgm button:active{transform:scale(.95)}
-.bgm img{width:104px;height:auto;display:block}
-@media(max-width:640px){.bgm img{width:92px}}
-@media(prefers-reduced-motion:reduce){.bgm button{transition:none}}
-.bgm span{flex:1 0 100%}.bgm span:empty{display:none}
-/* 지금 나오는 노래: 귤 띠 그림 위에 제목을 글자로 얹는다 */
-.bgm .strip{--w:min(400px,calc(100vw - 40px));flex:none;width:var(--w);aspect-ratio:1000/351;background:url(img/bgm-title.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:calc(var(--w)*0.1631) calc(var(--w)*0.2512) calc(var(--w)*0.1012) calc(var(--w)*0.2528);font:400 calc(var(--w)*.68/var(--n))/1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;white-space:nowrap;color:#fff6dc;text-shadow:2px 0 #6e3a18,-2px 0 #6e3a18,0 2px #6e3a18,0 -2px #6e3a18,1.5px 1.5px #6e3a18,-1.5px 1.5px #6e3a18,1.5px -1.5px #6e3a18,-1.5px -1.5px #6e3a18}
-.bgm:has(.strip){row-gap:4px}
-.bgm:has(.strip)::before{content:'';order:1;flex:0 0 100%}.bgm .strip{order:2}
+/* 귤 음악상자: 띠 그림 위에 제목과 단추를 얹는다 */
+.bgm{--w:min(440px,calc(100vw - 40px));--o:#6e3a18;position:relative;width:var(--w);aspect-ratio:1000/351;margin-top:12px;background:url(img/bgm-strip.png) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.022);padding:calc(var(--w)*.065) calc(var(--w)*.235) 0 calc(var(--w)*.253)}
+header .bgm p,.bgm:not(.on) button{margin:0;white-space:nowrap;font-family:Jua,'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;line-height:1.1;color:#fff6dc;text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.5px 1.5px var(--o),-1.5px 1.5px var(--o),1.5px -1.5px var(--o),-1.5px -1.5px var(--o)}
+.bgm p{font-size:calc(var(--w)*.66/var(--n,9))}.bgm p:empty{display:none}
+.bgm:not(.on) button{font-size:calc(var(--w)*.078);min-height:0;padding:0;border:0;background:none}
+.bgm:not(.on) #bgmPlay::after{content:'';position:absolute;inset:0;border-radius:999px}
+.bgm .ctl{display:flex;gap:8px}
+.bgm.on button{position:relative;font:400 clamp(16px,calc(var(--w)*.043),19px)/1 Jua,'Do Hyeon','Malgun Gothic',sans-serif;min-height:34px;padding:0 13px;border:2px solid #1f7d70;border-radius:999px;background:#ffe27a;color:#4a2608;white-space:nowrap}
+.bgm.on button::after{content:'';position:absolute;inset:-7px -3px}
+.bgm.on button:hover{background:#fff0b0}
