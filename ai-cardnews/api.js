@@ -53,7 +53,7 @@ const API = (() => {
     dropGame: async id => one(await authed('/rest/v1/games?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     // 배경음악: 누구나 듣고, 관리자만 올리고 고치고 지운다. bgm/ 로 시작하면 이 홈페이지 폴더에 있는 노래
     song: f => f.startsWith('bgm/') ? f : `${url}/storage/v1/object/public/songs/${f}`,
-    songs: () => call('/rest/v1/songs?select=id,title,file,volume,shown,sort&order=sort.asc,created_at.asc'),
+    songs: () => call('/rest/v1/songs?select=id,title,file,volume,shown,sort,bgm_sort&order=sort.asc,created_at.asc'),
     saveSong: async (s, id) => one(await authed('/rest/v1/songs' + (id ? '?id=eq.' + id : ''), { method: id ? 'PATCH' : 'POST', body: s, headers: { Prefer: 'return=representation' } })),
     dropSong: async id => one(await authed('/rest/v1/songs?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     uploadSong: async (blob, ext) => { const n = crypto.randomUUID() + '.' + ext, type = ext === 'mp3' ? 'audio/mpeg' : 'audio/mp4'; await authed('/storage/v1/object/songs/' + n, { method: 'POST', body: new Blob([blob], { type }), headers: { 'Content-Type': type, 'Cache-Control': 'max-age=31536000' } }); return n; },

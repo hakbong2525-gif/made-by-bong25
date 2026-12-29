@@ -1,8 +1,8 @@
 // 배경음악. 누르기 전에는 노래 파일을 받지도, 틀지도 않는다
 (function () {
   // 목록을 못 불러왔을 때 쓰는 기본 노래
-  var songs = [['겨울비 전날', 6], ['다 네 덕분이야', 7], ['봄이 가기 전에', 4], ['제주 바람에 다정한 노래', 5], ['만덕의 봄', 1], ['바다를 건넌 봄', 3]]
-    .map(function (s) { return { title: s[0], file: 'bgm/0' + s[1] + '.m4a', volume: s[1] === 5 ? 0.2 : 0.35 }; });
+  var songs = [['봄이 가기 전에', 4], ['다 네 덕분이야', 7], ['겨울비 전날', 6]]
+    .map(function (s) { return { title: s[0], file: 'bgm/0' + s[1] + '.m4a', volume: 0.35 }; });
   var box = document.getElementById('bgm'); if (!box) return;
   var play = document.getElementById('bgmPlay'), next = document.getElementById('bgmNext'), name = document.getElementById('bgmName');
   var a = new Audio(), i = 0, fails = 0, on = false, loaded = false; a.preload = 'none';
@@ -23,6 +23,6 @@
   a.onpause = function () { if (on && !a.ended) { on = false; show(); } };
   a.onerror = function () { if (!on) return; if (++fails < songs.length) go(); else { on = false; loaded = false; show('노래를 불러오지 못했어요'); } };
   // 글쓰기 화면에서 정한 목록. 이미 틀고 있으면 건드리지 않는다
-  if (API.ready) API.songs().then(function (list) { if (!loaded) { songs = list.filter(function (s) { return s.shown; }); show(); } }).catch(function () {});
+  if (API.ready) API.songs().then(function (list) { if (!loaded) { songs = list.filter(function (s) { return s.bgm_sort != null; }).sort(function (x, y) { return x.bgm_sort - y.bgm_sort; }); show(); } }).catch(function () {});
   show();
 })();

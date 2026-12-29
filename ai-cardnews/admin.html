@@ -53,9 +53,10 @@
 <p class="msg" id="gm" role="status"></p>
 </form>
 <section class="panel"><h2>올린 게임</h2><ul class="rows" id="grows"></ul></section>
-<section class="panel" id="songs"><h2>배경음악</h2>
+<section class="panel" id="songs"><h2>음악상자와 배경음악</h2>
 <label for="sfi">노래 올리기</label><input id="sfi" type="file" accept=".m4a,.mp3,audio/mp4,audio/mpeg,audio/x-m4a" multiple>
-<p class="hint">플로우 뮤직 보관함에서 내려받은 m4a나 mp3 파일을 골라요. 여러 곡을 한 번에 고를 수 있고, 한 곡은 15MB까지예요. 고르면 바로 홈페이지에 올라가요.</p>
+<p class="hint">플로우 뮤직 보관함에서 내려받은 m4a나 mp3 파일을 골라요. 여러 곡을 한 번에 고를 수 있고, 한 곡은 15MB까지예요. 고르면 '나만의 음악상자'에 바로 들어가요.</p>
+<p class="hint">첫 화면 배경음악으로도 틀려면 '배경음악 넣기'를 눌러요. 넣은 차례대로 나와요. 화살표는 음악상자 순서예요.</p>
 <p class="msg" id="sm" role="status"></p><ul class="rows" id="srows"></ul></section>
 <section class="panel"><h2>댓글</h2><ul class="rows" id="crows"></ul></section>
 <section class="panel"><h2>문의 게시판</h2><ul class="rows" id="qrows"></ul></section>
@@ -65,7 +66,7 @@
 <footer><a href="./">홈페이지 보기</a></footer>
 </div>
 <script src="config.js?v=20261228i"></script>
-<script src="api.js?v=20261229d"></script>
+<script src="api.js?v=20261229e"></script>
 <script>
 const $ = i => document.getElementById(i);
 let resetting = false, items = [], editing = null, busy = false, dirty = false;
@@ -156,14 +157,16 @@ async function loudness(file) {
 }
 async function songs() {
   let list; try { list = await API.songs(); } catch (x) { return $('srows').replaceChildren(el('li', { textContent: '불러오지 못했어요. ' + why(x) })); }
+  const bg = list.filter(s => s.bgm_sort != null).sort((x, y) => x.bgm_sort - y.bgm_sort);
   const act = f => async () => { if (sBusy) return; sBusy = true; try { if (await f() !== false) msg('sm', '바꿨어요. 홈페이지에 바로 보여요.'); } catch (x) { msg('sm', '바꾸지 못했어요. ' + why(x), true); } sBusy = false; await songs(); };
   const swap = (i, j) => act(async () => { const o = list.slice(); [o[i], o[j]] = [o[j], o[i]]; for (let k = 0; k < o.length; k++) if (o[k].sort !== k + 1) await API.saveSong({ sort: k + 1 }, o[k].id); });
   const b = (t, l, f, off) => { const e = el('button', { type: 'button', textContent: t, disabled: !!off, onclick: f }); e.setAttribute('aria-label', l); return e; };
-  $('srows').replaceChildren(...(list.length ? list.map((s, i) => el('li', {}, el('span', { className: 't' }, s.title, el('small', { className: s.shown ? '' : 'wait', textContent: s.shown ? '나오는 중' : '쉬는 중' })),
+  $('srows').replaceChildren(...(list.length ? list.map((s, i) => el('li', {}, el('span', { className: 't' }, s.title, el('small', { className: s.shown ? '' : 'wait', textContent: (s.shown ? '음악상자에 있음' : '음악상자에서 쉬는 중') + (s.bgm_sort == null ? '' : ` · 배경음악 ${bg.indexOf(s) + 1}번째`) })),
     b('▲', s.title + ' 앞으로', swap(i, i - 1), !i), b('▼', s.title + ' 뒤로', swap(i, i + 1), i === list.length - 1),
     b('이름', s.title + ' 이름 바꾸기', act(async () => { const t = (prompt('노래 이름', s.title) || '').trim().slice(0, 80); if (!t || t === s.title) return false; await API.saveSong({ title: t }, s.id); })),
     b(s.shown ? '쉬기' : '다시 넣기', s.title + (s.shown ? ' 쉬기' : ' 다시 넣기'), act(() => API.saveSong({ shown: !s.shown }, s.id))),
-    b('삭제', s.title + ' 삭제', act(async () => { if (!confirm(`'${s.title}'을(를) 배경음악에서 완전히 지울까요? 잠깐 빼려면 '쉬기'를 누르세요.`)) return false; await API.dropSong(s.id); try { await API.dropSongFile(s.file); } catch (x) {} }))))
+    b(s.bgm_sort == null ? '배경음악 넣기' : '배경음악 빼기', s.title + (s.bgm_sort == null ? ' 배경음악 넣기' : ' 배경음악 빼기'), act(() => API.saveSong({ bgm_sort: s.bgm_sort == null ? Math.max(0, ...bg.map(x => x.bgm_sort)) + 1 : null }, s.id))),
+    b('삭제', s.title + ' 삭제', act(async () => { if (!confirm(`'${s.title}'을(를) 완전히 지울까요? 음악상자와 배경음악에서 모두 없어져요.`)) return false; await API.dropSong(s.id); try { await API.dropSongFile(s.file); } catch (x) {} }))))
     : [el('li', { textContent: '아직 올린 노래가 없어요.' })]));
 }
 $('sfi').onchange = async e => {
@@ -180,7 +183,7 @@ $('sfi').onchange = async e => {
       catch (x) { try { await API.dropSongFile(name); } catch (y) {} throw x; }
       done++;
     }
-    msg('sm', `${done}곡을 올렸어요. 홈페이지에 바로 보여요.`);
+    msg('sm', `${done}곡을 음악상자에 올렸어요.`);
   } catch (x) { msg('sm', (done ? `${done}곡은 올렸고, 나머지는 ` : '') + '올리지 못했어요. ' + why(x), true); }
   sBusy = false; $('sfi').disabled = false; await songs();
 };
