@@ -4,11 +4,11 @@
   var songs = [['봄이 가기 전에', 4], ['다 네 덕분이야', 7], ['겨울비 전날', 6]]
     .map(function (s) { return { title: s[0], file: 'bgm/0' + s[1] + '.m4a', volume: 0.35 }; });
   var box = document.getElementById('bgm'); if (!box) return;
-  var play = document.getElementById('bgmPlay'), next = document.getElementById('bgmNext'), name = document.getElementById('bgmName');
+  var play = document.getElementById('bgmPlay'), next = document.getElementById('bgmNext'), name = document.getElementById('bgmName'), label = document.getElementById('bgmLabel');
   var a = new Audio(), i = 0, fails = 0, on = false, loaded = false; a.preload = 'none';
   function show(t) {
     box.hidden = !songs.length; if (!songs.length) return;
-    box.classList.toggle('on', on); var img = play.firstElementChild; img.src = on ? 'img/bgm-off.png?v=4' : 'img/bgm-on.png?v=4'; img.alt = on ? '음악 끄기' : '음악 켜기'; name.textContent = t || (on ? '♪ ' + songs[i].title : '음악 켜기'); name.style.setProperty('--n', Math.max(9, name.textContent.length)); next.hidden = songs.length < 2;
+    box.classList.toggle('on', on); label.textContent = on ? '음악 끄기' : '음악 켜기'; name.textContent = t || (on ? '♪ ' + songs[i].title : ''); next.hidden = songs.length < 2;
   }
   function start() {
     if (!loaded) { a.src = API.song(songs[i].file); loaded = true; }
