@@ -74,7 +74,8 @@ function draw(){chips.forEach((b,k)=>{b.classList.toggle("on",k===i);b.setAttrib
 if(i>=n){sc.innerHTML=`<div class="foot"><p><b>${p.name}</b>의 이야기를 모두 읽었어요.</p><button class="btn" id="tl">다른 시대 보기</button> <button class="btn sub" id="re">처음부터 다시 보기</button></div>`;
 $("#tl").onclick=()=>go("timeline");$("#re").onclick=()=>{i=0;draw();scrollTo({top:0})};return}
 const c=p.cuts[i],f=c[2],last=i===n-1;
-sc.innerHTML=`<article class="st"><div class="wrap">${f?`<img src="${f.u}" alt="${c[0]}">`:""}<div class="cap"><span class="age">${p.ages[i]}</span><h3>${i+1}. ${c[0]}</h3><p>${c[1]}</p></div></div><div class="pg"><button class="btn sub" id="pv"${i?"":" disabled"}>‹ 이전</button><span class="mut">${i+1} / ${n}</span><button class="btn" id="nt">${last?"마치기 ›":"다음 ›"}</button></div></article>`;
+sc.innerHTML=`<article class="st"><div class="wrap">${f?`<img src="${f.u}" width="1152" height="648" alt="${c[0]}">`:""}<div class="cap"><span class="age">${p.ages[i]}</span><h3>${i+1}. ${c[0]}</h3><p>${c[1]}</p></div></div><div class="pg"><button class="btn sub" id="pv"${i?"":" disabled"}>‹ 이전</button><span class="mut">${i+1} / ${n}</span><button class="btn" id="nt">${last?"마치기 ›":"다음 ›"}</button></div></article>`;
+if(!last&&p.cuts[i+1][2])new Image().src=p.cuts[i+1][2].u; /* 다음 그림 미리 받기 */
 $(".wrap").onclick=()=>step(1);$("#pv").onclick=()=>step(-1);$("#nt").onclick=()=>step(1)}
 chips.forEach((b,k)=>b.onclick=()=>{i=k;draw()});
 $("#b").onclick=()=>go("era-"+KINGS.indexOf(p.era));

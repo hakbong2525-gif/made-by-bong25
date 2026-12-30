@@ -1,0 +1,40 @@
+# 위인 이야기에 그림이 올라오면 1152x648 WebP로 줄여 다시 저장한다 (규칙: joseon-story/README.md)
+name: 위인 그림 줄이기
+on:
+  push:
+    branches: ['**']
+    paths: ['joseon-story/img/**', 'joseon-story/index.html', 'tools/shrink_wiin.py', '.github/workflows/shrink-wiin.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: shrink-wiin-${{ github.ref }}
+jobs:
+  shrink:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - run: pip install pillow==12.0.0
+      - name: 그림 줄이기
+        run: python3 tools/shrink_wiin.py
+      - name: 줄인 그림 저장
+        # 문제가 있는 그림이 있어도 나머지 그림은 저장한다
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -A joseon-story
+          if git diff --cached --quiet; then echo "줄일 그림 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "위인 이야기: 그림을 WebP로 줄임 (자동)"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+          # 자동 저장은 사이트를 새로 만들지 않으므로 직접 부탁한다
+          if [ "$BRANCH" = "$MAIN" ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
