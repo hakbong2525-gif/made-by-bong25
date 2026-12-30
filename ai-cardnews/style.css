@@ -180,3 +180,7 @@ header:has(.wxs) .hrow{display:contents}header:has(.wxs)>p{display:none}header:h
 header:has(.wxs) .hbtns{order:1}header .bgm{order:2;margin:0;flex:1 1 auto;width:min-content}header .bgm button{padding:8px 10px}
 header .wxs{order:3;margin:0;flex:0 0 auto;display:flex;gap:6px;min-height:48px;padding:4px 10px}.wxs .bot,.wxs .rn{display:none}.wxs .wi{font-size:22px}
 .big header:has(.wxs) h1{font-size:32px}}
+/* 처음 오셨나요? 귤 띠 */
+button.first{display:block;width:min(420px,100%);margin:0 0 14px;padding:0;border:0;background:none;min-height:0;line-height:0;border-radius:999px}
+button.first:hover{background:none}.first img{width:100%;height:auto;display:block;transition:transform .15s}.first:hover img{transform:scale(1.02)}.first:active img{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.first img{transition:none}}
