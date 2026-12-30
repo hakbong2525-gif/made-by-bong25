@@ -51,6 +51,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:20px;display:none}
 </style></head><body>
 <div id="app"></div><div id="toast" role="status"></div>
+<script src="../ai-cardnews/config.js?v=20261228i"></script><script src="report.js?v=20261230a"></script>
 <script>
 const KINGS="태조,정종,태종,세종,문종,단종,세조,예종,성종,연산군,중종,인종,명종,선조,광해군,인조,효종,현종,숙종,경종,영조,정조,순조,헌종,철종,고종,순종".split(",");
 /* 인물 데이터: 화면 코드는 이름·문구를 여기서만 읽는다 (cuts: [제목, 설명, {u:그림, b:주인공 위치}]) */
@@ -78,6 +79,7 @@ $(".wrap").onclick=()=>step(1);$("#pv").onclick=()=>step(-1);$("#nt").onclick=()
 chips.forEach((b,k)=>b.onclick=()=>{i=k;draw()});
 $("#b").onclick=()=>go("era-"+KINGS.indexOf(p.era));
 document.onkeydown=e=>{if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1)};
+if(window.mountReport)mountReport(p,()=>i);
 draw()}
 function route(){document.onkeydown=null;document.querySelectorAll(".modal").forEach(m=>m.remove());const h=location.hash.slice(1),m=/^era-(\d+)$/.exec(h),p=PEOPLE.find(p=>p.id===h);
 if(p)person(p);else if(m&&KINGS[m[1]])era(KINGS[m[1]]);else if(h==="timeline")timeline();else home();scrollTo({top:0})}

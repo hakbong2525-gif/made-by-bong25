@@ -60,13 +60,14 @@
 <p class="msg" id="sm" role="status"></p><ul class="rows" id="srows"></ul></section>
 <section class="panel"><h2>댓글</h2><ul class="rows" id="crows"></ul></section>
 <section class="panel"><h2>문의 게시판</h2><ul class="rows" id="qrows"></ul></section>
+<section class="panel" id="reports"><h2>위인 이야기 고증 제보</h2><ul class="rows" id="wrows"></ul></section>
 <button id="lo">로그아웃</button>
 </div>
 </main>
 <footer><a href="./">홈페이지 보기</a></footer>
 </div>
 <script src="config.js?v=20261228i"></script>
-<script src="api.js?v=20261229e"></script>
+<script src="api.js?v=20261230w"></script>
 <script>
 const $ = i => document.getElementById(i);
 let resetting = false, items = [], editing = null, busy = false, dirty = false;
@@ -120,6 +121,7 @@ async function talks() {
   const del = async (f, r) => { if (!confirm(`'${r.body.slice(0, 30)}'을(를) 삭제할까요? 되돌릴 수 없어요.`)) return; try { await f(r.id); await talks(); } catch (x) { alert('삭제하지 못했어요. ' + why(x)); } };
   await fill('crows', API.allComments, r => line(r, (r.posts ? r.posts.title + ' · ' : ''), () => del(API.dropComment, r)), '아직 댓글이 없어요.');
   await fill('qrows', API.allInquiries, r => line(r, '', () => del(API.dropInquiry, r)), '아직 문의가 없어요.');
+  await fill('wrows', API.allReports, r => el('li', {}, el('span', { className: 't' }, `${r.person_name} · ${r.cut ? r.cut + '번째 그림' : '이야기 전체'} · ${r.body}`, el('small', { textContent: '근거: ' + (r.source || '없음') }), el('small', { textContent: when(r.created_at) })), el('button', { textContent: '삭제', onclick: () => del(API.dropReport, r) })), '아직 제보가 없어요.');
 }
 // 내가 만든 게임 관리
 let gEdit = null;
