@@ -1,28 +1,20 @@
-"""위인 이야기 그림을 같은 크기의 WebP로 줄인다. 규칙은 저장소의 CLAUDE.md 참고.
+"""위인 이야기 그림을 같은 크기의 WebP로 줄인다. 규칙은 joseon-story/README.md 참고.
 
-쓰는 법: python3 .github/scripts/shrink_wiin.py          (고치기)
-        python3 .github/scripts/shrink_wiin.py --check  (살펴보기만)
+쓰는 법: python3 tools/shrink_wiin.py          (고치기)
+        python3 tools/shrink_wiin.py --check  (살펴보기만)
 
-이미 규칙에 맞는 그림은 다시 압축하지 않으므로 여러 번 돌려도 화질이 떨어지지 않는다.
+이미 규칙에 맞거나 줄여도 가벼워지지 않는 WebP는 건드리지 않으므로 여러 번 돌려도 화질이 떨어지지 않는다.
 끝난 값: 0 정상, 1 사람이 고쳐야 할 그림이 있음(--check에서는 줄일 그림이 있어도 1).
 """
 import base64, io, json, re, sys
 from pathlib import Path
 from PIL import Image, ImageOps
 
-SITE = Path(__file__).resolve().parents[2] / 'joseon-story'
-CUT, CUT_BYTES = (1152, 648), 130_000      # 장면 그림
-THUMB, THUMB_BYTES = (300, 450), 35_000    # 목록의 작은 그림: 이 크기 안에 들어가게
+SITE = Path(__file__).resolve().parents[1] / 'joseon-story'
+CUT = (1152, 648)     # 장면 그림
+THUMB = (300, 450)    # 대표 그림: 이 크기 안에 들어가게
+QUALITY = 90
 KINDS = {'.png', '.jpg', '.jpeg', '.webp'}
-
-
-def encode(im, limit):
-    for q in (82, 76, 70, 64, 58, 50, 40, 30):
-        b = io.BytesIO()
-        im.save(b, 'WEBP', quality=q, method=6)
-        if b.tell() <= limit:
-            break
-    return b.getvalue()
 
 
 def shrink(data, thumb):
@@ -32,14 +24,14 @@ def shrink(data, thumb):
     turned = ImageOps.exif_transpose(im)
     size = turned.size
     if thumb:
-        ok, limit = size[0] <= THUMB[0] and size[1] <= THUMB[1], THUMB_BYTES
+        ok = size[0] <= THUMB[0] and size[1] <= THUMB[1]
     else:
-        ok, limit = size == CUT, CUT_BYTES
+        ok = size == CUT
         if abs(size[0] / size[1] - 16 / 9) > .12:
             raise ValueError(f'가로세로가 16:9가 아님 ({size[0]}x{size[1]})')
         if size[0] < CUT[0]:
             print(f'주의: 원본이 {size[0]}x{size[1]}로 작아서 흐릴 수 있음')
-    if webp and ok and len(data) <= limit:
+    if webp and ok:
         return data, size, size
     out = turned.convert('RGBA')
     if not thumb or out.getextrema()[3][0] == 255:   # 작은 그림은 투명 배경을 지키고, 장면은 흰 바탕에 놓는다
@@ -48,7 +40,11 @@ def shrink(data, thumb):
         out.thumbnail(THUMB, Image.LANCZOS)
     elif not ok:
         out = ImageOps.fit(out, CUT, Image.LANCZOS)
-    return encode(out, limit), size, out.size
+    b = io.BytesIO()
+    out.save(b, 'WEBP', quality=QUALITY, method=6)
+    if webp and b.tell() >= len(data):     # 다시 만들어도 가벼워지지 않으면 원본을 둔다
+        return data, size, size
+    return b.getvalue(), size, out.size
 
 
 def main(check):
@@ -124,9 +120,11 @@ def main(check):
                     continue
             a, b = resized[pic['u']]
             box = pic.get('b')
-            if box == [0, 0, 1, 1]:          # 옛 자료의 빈 값
+            if not box or box == [0, 0, 1, 1]:
+                continue
+            if pic['u'] in renamed.values():                 # 새 그림으로 바뀜: 그림 전체를 보여 준다
                 pic['b'] = [0, 0, *b]
-            elif a != b and box:             # 그림이 줄어든 만큼 주인공 위치도 줄인다
+            elif a != b and (box[2] > b[0] or box[3] > b[1]):  # 줄어든 만큼 잘라 보기 칸도 줄인다
                 pic['b'] = [round(v * b[i % 2] / a[i % 2]) for i, v in enumerate(box)]
 
     data_changed = json.dumps(people) != before
