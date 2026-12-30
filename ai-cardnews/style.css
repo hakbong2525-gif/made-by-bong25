@@ -177,8 +177,8 @@ body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.
 /* 휴대폰 첫 화면: 제목, 단추, 음악과 날씨 한 줄 */
 @media(max-width:640px){header:has(.wxs){display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:12px 0 14px}
 header:has(.wxs) .hrow{display:contents}header:has(.wxs)>p{display:none}header:has(.wxs) h1,header:has(.wxs) .hbtns{flex:0 0 100%}header:has(.wxs) h1{font-size:34px}
-header:has(.wxs) .hbtns{order:1}header .bgm{order:2;margin:0;flex:1 1 auto;width:min-content}header .bgm button{padding:8px 10px}
-header .wxs{order:3;margin:0;flex:0 0 auto;display:flex;gap:6px;min-height:48px;padding:4px 10px}.wxs .bot,.wxs .rn{display:none}.wxs .wi{font-size:22px}
+header:has(.wxs) .hbtns{order:1}header .bgm{order:2;margin:0;flex:1 0 auto}header .bgm button{flex:1 0 auto;padding:8px 9px;font-size:16px;gap:6px}header .bgm p{width:0;min-width:100%}
+header .wxs{order:3;margin:0;flex:0 0 auto;display:flex;gap:6px;min-height:48px;padding:4px 10px}.wxs .bot,.wxs .rn{display:none}.wxs .wi{font-size:22px}.wxs .top{flex-direction:column;align-items:flex-start;gap:0}.wxs .top b{font-size:20px;line-height:1.05}.wxs .wd{font-size:13px;line-height:1.2}
 .big header:has(.wxs) h1{font-size:32px}}
 /* 처음 오셨나요? 귤 띠 */
 button.first{display:block;width:min(420px,100%);margin:0 0 14px;padding:0;border:0;background:none;min-height:0;line-height:0;border-radius:999px}
