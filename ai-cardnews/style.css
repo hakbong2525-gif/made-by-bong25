@@ -149,11 +149,12 @@ body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.
 @media(min-width:1001px){.brand a{gap:4px}.brand img{width:1.1em;height:1.1em}}@media(max-width:1100px){.hrow{flex-wrap:wrap;row-gap:10px}header .wxs{order:3;margin:2px 0 0}}
 /* 글자 크게 보기 */
 .big .wrap,.big #view .bar,.big #view .more{zoom:1.22}
-/* 카드뉴스 찾기 */
-.find{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0 0 22px}
+/* 맨 위 도구 줄: 검색과 처음 오셨나요 */
+.tools{display:flex;align-items:center;gap:12px 20px;margin:0 0 18px}
+.find{flex:1;display:flex;align-items:center;gap:12px}.find label,.find button{flex:none}
 .find label{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-size:22px;margin:0}
-.find input{margin:0;max-width:420px}
-@media(max-width:640px){.find{grid-template-columns:minmax(0,1fr) auto}.find label{grid-column:1/-1}}
+.find input{flex:1;min-width:0;margin:0;border-color:var(--ink);min-height:48px}
+@media(max-width:760px){.tools{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:14px}.find{flex:none}}
 /* 글 안: 보내기, 다음 편, 이전 편 */
 .more .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
 .near{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}
@@ -180,3 +181,8 @@ header:has(.wxs) .hrow{display:contents}header:has(.wxs)>p{display:none}header:h
 header:has(.wxs) .hbtns{order:1}header .bgm{order:2;margin:0;flex:1 0 auto}header .bgm button{flex:1 0 auto;padding:8px 9px;font-size:16px;gap:6px}header .bgm p{width:0;min-width:100%}
 header .wxs{order:3;margin:0;flex:0 0 auto;display:flex;gap:6px;min-height:48px;padding:4px 10px}.wxs .bot,.wxs .rn{display:none}.wxs .wi{font-size:22px}.wxs .top{flex-direction:column;align-items:flex-start;gap:0}.wxs .top b{font-size:20px;line-height:1.05}.wxs .wd{font-size:13px;line-height:1.2}
 .big header:has(.wxs) h1{font-size:32px}}
+/* 처음 오셨나요? 하얀 안내 칸 */
+button.first{flex:none;display:flex;align-items:center;gap:12px;width:min(380px,100%);margin:0;padding:8px 16px 8px 14px;text-align:left}
+.first img{width:46px;height:46px;flex:none}.first span{flex:1;min-width:0}.first b{display:block;font-weight:400;font-size:20px;line-height:1.25}
+.first small{display:block;font:400 15px/1.35 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--sub)}.first i{font-style:normal;font-size:22px}
+@media(max-width:760px){button.first{width:100%}}
