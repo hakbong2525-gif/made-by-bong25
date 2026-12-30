@@ -45,6 +45,9 @@ const API = (() => {
     addInquiry: (nickname, body, secret) => call('/rest/v1/inquiries', { method: 'POST', body: { nickname, body, secret, visitor: vid() }, headers: { Prefer: 'return=minimal' } }),
     allComments: () => authed('/rest/v1/comments?select=id,nickname,body,created_at,posts(title)&order=created_at.desc&limit=200'),
     allInquiries: () => authed('/rest/v1/inquiries?select=id,nickname,body,secret,created_at&order=created_at.desc&limit=200'),
+    // 위인 이야기 고증 제보: 보내는 곳은 ../joseon-story/report.js, 관리자만 읽고 지운다
+    allReports: () => authed('/rest/v1/wiin_reports?select=id,person_id,person_name,cut,body,source,created_at&order=created_at.desc&limit=200'),
+    dropReport: id => authed('/rest/v1/wiin_reports?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     dropComment: id => authed('/rest/v1/comments?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     dropInquiry: id => authed('/rest/v1/inquiries?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     // 내가 만든 게임: 누구나 보고, 관리자만 올리고 고치고 지운다
