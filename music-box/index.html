@@ -55,7 +55,7 @@ footer{margin-top:52px;padding:22px 0 36px;border-top:1px solid #6d4453;color:va
 </div>
 <script src="../ai-cardnews/config.js?v=20261228i"></script>
 <script src="../ai-cardnews/api.js?v=20261229c"></script>
-<script src="lyrics.js?v=2"></script>
+<script src="lyrics.js?v=3"></script>
 <script>
 (function () {
   const $ = i => document.getElementById(i), a = new Audio(); a.preload = 'none';
@@ -63,7 +63,7 @@ footer{margin-top:52px;padding:22px 0 36px;border-top:1px solid #6d4453;color:va
   const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
   const src = f => f.startsWith('bgm/') ? '../ai-cardnews/' + f : API.song(f);
   // 처음부터 있던 노래는 표지 그림이 있고, 나중에 올린 노래는 기본 그림을 쓴다
-  const cover = f => { const m = f.match(/^bgm\/(0[1-9]|10)\.(m4a|mp3)$/); return m && m[1] !== '02' ? 'img/' + m[1] + '.jpg' : 'img/none.svg'; };
+  const cover = f => { const m = f.match(/^bgm\/(0[1-9]|1[0-9])\.(m4a|mp3)$/); return m && m[1] !== '02' ? 'img/' + m[1] + '.jpg' : 'img/none.svg'; };
   function draw() {
     const s = songs[i]; $('title').textContent = s.title; $('cover').src = cover(s.file); $('state').textContent = on ? '지금 나오는 노래' : '눌러서 들어 보세요';
     $('play').textContent = on ? '잠깐 멈추기' : '노래 듣기'; $('box').classList.toggle('on', on);
