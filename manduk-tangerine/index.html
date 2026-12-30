@@ -254,8 +254,6 @@ h1{margin:0;font-weight:400;font-size:clamp(2.1rem,7vw,2.9rem);line-height:1.15;
 
 /* 이스터에그: 제작자 배지 */
 #start .cover{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.egg-badge{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translate(-50%,-12px);z-index:9999;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;background:var(--navy);color:#ffc928;border:3px solid #ffc928;border-radius:999px;padding:8px 22px;font-size:1.05rem;letter-spacing:.04em;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.egg-badge.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -539,37 +537,35 @@ h1{margin:0;font-weight:400;font-size:clamp(2.1rem,7vw,2.9rem);line-height:1.15;
 
   $('snd').addEventListener('click',function(){Sound.toggle();paintSound()});
 
-  /* 이스터에그: 시작 화면 상단 중앙의 보이지 않는 영역을 1초 간격 안에 5번 연속 누르면 제작자 배지 표시 */
-  (function(){
-    var cnt=0, last=0, badge=null, hideT=null;
-    function inZone(e){
-      var x=e.clientX/window.innerWidth, y=e.clientY/window.innerHeight;
-      return x>=.28&&x<=.72&&y>=.06&&y<=.32;
-    }
-    function showBadge(){
-      if(!badge){
-        badge=document.createElement('div');
-        badge.className='egg-badge'; badge.setAttribute('role','status');
-        badge.textContent='Made by BONG25';
-        document.body.appendChild(badge);
-      }
-      void badge.offsetWidth;
-      badge.classList.add('show');
-      clearTimeout(hideT);
-      hideT=setTimeout(function(){badge.classList.remove('show')},3000);
-    }
-    document.addEventListener('click',function(e){
-      if(secs.start.hidden){cnt=0;return}
-      if(e.target.closest&&e.target.closest('button,a,input,label'))return;
-      if(!inZone(e)&&!(e.target.closest&&e.target.closest('#start .title'))){cnt=0;return}
-      var now=Date.now();
-      cnt=(cnt>0&&now-last<=1000)?cnt+1:1;
-      last=now;
-      if(cnt>=5){cnt=0;Sound.fireworks();showBadge()}
-    });
-  })();
 
   buildPad(); paintSound();
+})();
+</script>
+<style>
+#madeEgg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2147483000;margin:0;white-space:nowrap;padding:.5em 1.4em;border-radius:999px;background:rgba(20,30,45,.88);color:#ffd766;font:900 clamp(1rem,3.4vw,1.8rem)/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:normal;box-shadow:0 0 0 3px #ffd766,0 8px 24px rgba(0,0,0,.35);pointer-events:none}
+#start .title{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+</style>
+<div id="madeEgg" role="status" style="display:none">Made by BONG25</div>
+<script>
+/* 숨은 표시: 제목을 연달아 5번(1초 안에 이어서) 누르면 'Made by BONG25'가 3초 보인다. '김만덕을 찾아라'와 같은 모양 */
+(function(){
+  var b=document.getElementById('madeEgg'),n=0,last=0,hide=0,ac=null;
+  function win(){
+    try{
+      if(localStorage.getItem('bb-sound')==='off')return;
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+      [523,659,784,1047,784,1047,1319].forEach(function(f,k){
+        var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.13;
+        o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('#start .title');if(!el){n=0;return}
+    var t=Date.now();n=t-last<1000?n+1:1;last=t;if(n<5)return;
+    n=0;win();b.style.display='block';clearTimeout(hide);hide=setTimeout(function(){b.style.display='none'},3000);
+  },true);
 })();
 </script>
 </body>

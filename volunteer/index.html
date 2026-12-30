@@ -434,5 +434,32 @@ function load(){clearTimeout(t);
 if($("wx"))load();
 })();
 </script>
+<style>
+#madeEgg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2147483000;margin:0;white-space:nowrap;padding:.5em 1.4em;border-radius:999px;background:rgba(20,30,45,.88);color:#ffd766;font:900 clamp(1rem,3.4vw,1.8rem)/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:normal;box-shadow:0 0 0 3px #ffd766,0 8px 24px rgba(0,0,0,.35);pointer-events:none}
+main h1{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+</style>
+<div id="madeEgg" role="status" style="display:none">Made by BONG25</div>
+<script>
+/* 숨은 표시: 제목을 연달아 5번(1초 안에 이어서) 누르면 'Made by BONG25'가 3초 보인다. '김만덕을 찾아라'와 같은 모양 */
+(function(){
+  var b=document.getElementById('madeEgg'),n=0,last=0,hide=0,ac=null;
+  function win(){
+    try{
+      if(false)return;
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+      [523,659,784,1047,784,1047,1319].forEach(function(f,k){
+        var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.13;
+        o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('main h1');if(!el){n=0;return}
+    var t=Date.now();n=t-last<1000?n+1:1;last=t;if(n<5)return;
+    n=0;win();b.style.display='block';clearTimeout(hide);hide=setTimeout(function(){b.style.display='none'},3000);
+  },true);
+})();
+</script>
 </body>
 </html>

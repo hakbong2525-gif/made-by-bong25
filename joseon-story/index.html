@@ -59,7 +59,7 @@ const $=s=>document.querySelector(s),app=$("#app");
 const go=h=>{location.hash=h};
 function crop(cv,c){const f=c[2];if(!f)return;const i=new Image();i.onload=()=>{const[a,b,e,d]=f.b,w=e-a,h=d-b,W=cv.width,H=cv.height,k=Math.min(W/w,H/h);cv.getContext("2d").drawImage(i,a,b,w,h,(W-w*k)/2,(H-h*k)/2,w*k,h*k)};i.src=f.u}
 function home(){app.innerHTML=`<div class="ctr"><h1 id="tt">조선왕조실록<br>위인 이야기</h1><p class="mut">조선 500년 동안 살았던 위인의 일생을<br>장면 그림과 함께 차례로 읽어 보세요.</p><p><button class="btn" id="go">위인 만나기</button></p></div>`;
-$("#go").onclick=()=>go("timeline");let n=0,t0=0;$("#tt").onclick=()=>{const t=Date.now();if(t-t0>1000)n=0;if(!n)t0=t;if(++n>=5){n=0;const e=$("#toast");e.textContent="Made by BONG25";e.style.display="block";setTimeout(()=>e.style.display="none",3000)}}}
+$("#go").onclick=()=>go("timeline");}
 function timeline(){app.innerHTML=`<div class="top"><button id="b">처음으로</button><h2>조선왕조 500년 연대표</h2></div><p class="mut">시대를 누르면 그 시대의 위인을 만날 수 있어요. 초록 테두리는 위인 이야기가 있는 시대입니다.</p><div class="grid">${KINGS.map((k,i)=>`<button class="tile ${PEOPLE.some(p=>p.era===k)?"has":"off"}" data-i="${i}">${k}</button>`).join("")}</div>`;
 $("#b").onclick=()=>go("");document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go("era-"+t.dataset.i))}
 function era(k){const ps=PEOPLE.filter(p=>p.era===k);app.innerHTML=`<div class="top"><button id="b">연대표</button><h2>${k} 시대</h2></div>${ps.length?ps.map(p=>`<button class="pcard" data-i="${p.id}"><canvas width="60" height="90"></canvas><span><b>${p.name}</b><br><span class="mut">${p.life}</span></span></button>`).join(""):`<p class="mut">이 시대의 위인 이야기는 아직 준비 중입니다.</p>`}`;
@@ -82,4 +82,31 @@ draw()}
 function route(){document.onkeydown=null;document.querySelectorAll(".modal").forEach(m=>m.remove());const h=location.hash.slice(1),m=/^era-(\d+)$/.exec(h),p=PEOPLE.find(p=>p.id===h);
 if(p)person(p);else if(m&&KINGS[m[1]])era(KINGS[m[1]]);else if(h==="timeline")timeline();else home();scrollTo({top:0})}
 addEventListener("hashchange",route);route();
-</script></body></html>
+</script><style>
+#madeEgg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2147483000;margin:0;white-space:nowrap;padding:.5em 1.4em;border-radius:999px;background:rgba(20,30,45,.88);color:#ffd766;font:900 clamp(1rem,3.4vw,1.8rem)/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:normal;box-shadow:0 0 0 3px #ffd766,0 8px 24px rgba(0,0,0,.35);pointer-events:none}
+#tt{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+</style>
+<div id="madeEgg" role="status" style="display:none">Made by BONG25</div>
+<script>
+/* 숨은 표시: 제목을 연달아 5번(1초 안에 이어서) 누르면 'Made by BONG25'가 3초 보인다. '김만덕을 찾아라'와 같은 모양 */
+(function(){
+  var b=document.getElementById('madeEgg'),n=0,last=0,hide=0,ac=null;
+  function win(){
+    try{
+      if(false)return;
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+      [523,659,784,1047,784,1047,1319].forEach(function(f,k){
+        var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.13;
+        o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('#tt');if(!el){n=0;return}
+    var t=Date.now();n=t-last<1000?n+1:1;last=t;if(n<5)return;
+    n=0;win();b.style.display='block';clearTimeout(hide);hide=setTimeout(function(){b.style.display='none'},3000);
+  },true);
+})();
+</script>
+</body></html>
