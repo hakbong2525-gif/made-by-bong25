@@ -7,7 +7,7 @@
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
 <link rel="preconnect" href="https://dbdbbpjroiykqhlhhqtn.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="img/ui/icon.png"><link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="style.css?v=20261230a">
+<link rel="stylesheet" href="style.css?v=20261230p">
 </head>
 <body>
 <div class="wrap">
@@ -16,7 +16,8 @@
 <main>
 <div id="latest"></div>
 <div class="chips" id="chips" hidden></div>
-<h2 class="sec" id="past" hidden>지난 카드뉴스</h2>
+<div class="find" id="find" hidden><label for="q">카드뉴스 찾기</label><input id="q" type="search" placeholder="예: 질문, 사진, 홈페이지" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden>지우기</button></div>
+<h2 class="sec" id="past" aria-live="polite" hidden>지난 카드뉴스</h2>
 <ul class="grid" id="grid"></ul>
 <div class="note" id="note" role="status"><p>카드뉴스를 불러오는 중이에요.</p></div>
 </main>
@@ -27,13 +28,17 @@
 <div class="slides" id="slides" tabindex="0" aria-label="카드 이미지"></div>
 <div class="bar" id="nav"><button id="prev">이전 장</button><button id="next">다음 장</button></div>
 <div class="more"><span class="series" id="vs"></span><h2 id="vt"></h2><p class="body" id="vb"></p>
+<div class="acts"><button type="button" id="share">가족에게 보내기</button><span class="msg" id="shm" role="status"></span></div>
+<div class="near"><button type="button" id="pn" class="main"></button><button type="button" id="pp"></button></div>
 <section class="talk" aria-labelledby="ct"><h3 id="ct">댓글</h3><ul class="posts" id="cl"></ul>
 <form id="cf"><label for="cn">별명</label><input id="cn" maxlength="20" required autocomplete="nickname">
 <label for="cb">댓글</label><textarea id="cb" maxlength="500" required></textarea>
 <p class="hint">가입 없이 남길 수 있어요. 한 사람이 하루 5개까지 남길 수 있어요.</p>
 <div class="acts"><button class="main" id="cs">댓글 남기기</button></div><p class="msg" id="cm" role="status"></p></form></section></div>
 </dialog>
+<dialog id="zoom" aria-label="카드 크게 보기"><div class="bar"><button id="zs">더 크게</button><span id="zn" aria-live="polite"></span><button id="zc">닫기</button></div><div class="zbox" id="zb" tabindex="0"><img id="zi" alt=""></div><div class="bar" id="znav"><button id="zp">이전 장</button><button id="zx">다음 장</button></div></dialog>
 <div class="ground" aria-hidden="true"></div>
+<script src="ui.js?v=20261230p"></script>
 <script src="config.js?v=20261228i"></script>
 <script src="api.js?v=20261229e"></script>
 <script>
@@ -46,9 +51,13 @@ function draw() {
   const list = posts.filter(p => !pick || p.series === pick), top = list[0];
   $('latest').replaceChildren(...(top ? [el('button', { className: 'latest', onclick: () => go(top) }, pic(top),
     el('span', { className: 'txt' }, leaf(top.published_on), series(top), el('h2', { textContent: top.title }), el('span', { className: 'open', textContent: top.images.length > 1 ? `눌러서 ${top.images.length}장 모두 보기 →` : '눌러서 보기 →' })))] : []));
-  $('grid').replaceChildren(...list.slice(1).map(p => el('li', {}, el('button', { className: 'card', onclick: () => go(p) }, pic(p),
+  // 찾기: 제목, 시리즈, 본문에서 찾는다. 찾는 동안에는 오늘 글도 목록에 넣는다
+  const ws = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), found = ws.length ? list.filter(p => { const t = [p.title, p.series, p.body].join(' ').toLowerCase(); return ws.every(w => t.includes(w)); }) : list.slice(1);
+  $('find').hidden = posts.length < 3; $('qx').hidden = !$('q').value;
+  $('past').textContent = !ws.length ? '지난 카드뉴스' : found.length ? `찾은 카드뉴스 ${found.length}편` : '찾는 카드뉴스가 없어요. 다른 말로 찾아 보세요.';
+  $('grid').replaceChildren(...found.map(p => el('li', {}, el('button', { className: 'card', onclick: () => go(p) }, pic(p),
     el('span', { className: 'row' }, leaf(p.published_on), el('span', {}, series(p), el('h3', { textContent: p.title }), p.images.length > 1 ? el('small', { className: 'cnt', textContent: `${p.images.length}장 · 눌러서 보기` }) : null))))));
-  $('past').hidden = list.length < 2;
+  $('past').hidden = !ws.length && list.length < 2;
   const names = [...new Set(posts.map(p => p.series).filter(Boolean))];
   $('chips').hidden = names.length < 2;
   $('chips').replaceChildren(...['', ...names].map(n => { const b = el('button', { textContent: n || '전체', onclick: () => { pick = n; draw(); } }); b.setAttribute('aria-pressed', pick === n); return b; }));
@@ -61,12 +70,42 @@ function show() {
   const p = posts.find(x => x.id === location.hash.slice(1));
   if (!p) { pushed = false; if ($('view').open) $('view').close(); return; }
   total = p.images.length;
-  $('slides').replaceChildren(...p.images.map((n, i) => el('img', { src: API.img(n), alt: `${p.title} ${i + 1}번째 장` })));
+  $('slides').replaceChildren(...p.images.map((n, i) => el('img', { src: API.img(n), alt: `${p.title} ${i + 1}번째 장, 누르면 크게 보기`, onclick: () => zoom(i) })));
+  near(p);
   $('vs').textContent = p.series; $('vt').textContent = p.title; $('vb').textContent = p.body; talk(p.id);
   $('nav').hidden = total < 2; $('slides').hidden = !total;
   if (!$('view').open) $('view').showModal();
   $('slides').scrollLeft = 0; $('view').scrollTop = 0; count();
 }
+// 이전 편, 다음 편: 공개한 날짜 순서. 뒤로 가기를 누르면 목록으로 돌아가게 주소만 바꾼다
+function near(p) {
+  const i = posts.indexOf(p); $('shm').textContent = '';
+  for (const [id, n, word] of [['pn', posts[i - 1], '다음 편 보기'], ['pp', posts[i + 1], '이전 편 보기']]) {
+    $(id).hidden = !n; if (!n) continue;
+    $(id).replaceChildren(el('b', { textContent: word }), el('span', { textContent: n.title }));
+    $(id).onclick = () => { history.replaceState(null, '', '#' + n.id); show(); };
+  }
+}
+// 보내기: 휴대폰은 카톡 같은 앱을 고르는 창, 안 되면 주소 복사
+$('share').onclick = async () => {
+  const p = posts.find(x => x.id === location.hash.slice(1)); if (!p) return;
+  const link = location.origin + location.pathname + '#' + p.id;
+  if (navigator.share) { try { await navigator.share({ title: 'AI 하루 한 장', text: p.title, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(link); $('shm').textContent = '주소를 복사했어요. 카톡에 붙여 넣으세요.'; } catch (e) { $('shm').textContent = link; }
+};
+// 카드 크게 보기: 폰은 처음부터 1.8배, 컴퓨터는 화면에 꽉 차게. 밀어서 움직인다
+let zi = 0, zbig = false;
+function zoom(i) { zi = i; zbig = innerWidth < 700; if (!$('zoom').open) $('zoom').showModal(); zdraw(); }
+function zdraw() {
+  const s = $('slides').children[zi]; $('zi').src = s.src; $('zi').alt = s.alt.replace(', 누르면 크게 보기', '');
+  $('zoom').classList.toggle('on', zbig); $('zs').textContent = zbig ? '한눈에 보기' : '더 크게'; $('zn').textContent = `${zi + 1} / ${total}`;
+  $('znav').hidden = total < 2; $('zp').disabled = !zi; $('zx').disabled = zi >= total - 1; $('zb').scrollTo(0, 0);
+}
+$('zi').onclick = $('zs').onclick = () => { zbig = !zbig; zdraw(); };
+$('zp').onclick = () => { zi--; zdraw(); }; $('zx').onclick = () => { zi++; zdraw(); };
+$('zc').onclick = () => $('zoom').close();
+$('zoom').onclose = () => { $('slides').scrollLeft = zi * $('slides').clientWidth; };
+$('q').oninput = draw; $('qx').onclick = () => { $('q').value = ''; draw(); $('q').focus(); };
 const move = d => $('slides').scrollTo({ left: (cur + d) * $('slides').clientWidth });
 $('slides').onscroll = count; $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
 $('slides').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); move(d); } };

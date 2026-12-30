@@ -147,3 +147,30 @@ body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.
 @media(max-width:640px){.ground{height:120px}header{padding-top:20px}}
 @media(prefers-reduced-motion:reduce){.brand img{animation:none}}
 @media(min-width:1001px){.brand a{gap:4px}.brand img{width:1.1em;height:1.1em}}@media(max-width:1100px){.hrow{flex-wrap:wrap;row-gap:10px}header .wxs{order:3;margin:2px 0 0}}
+/* 글자 크게 보기 */
+.big .wrap,.big #view .bar,.big #view .more{zoom:1.22}
+/* 카드뉴스 찾기 */
+.find{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0 0 22px}
+.find label{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-size:22px;margin:0}
+.find input{margin:0;max-width:420px}
+@media(max-width:640px){.find{grid-template-columns:minmax(0,1fr) auto}.find label{grid-column:1/-1}}
+/* 글 안: 보내기, 다음 편, 이전 편 */
+.more .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.near{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}
+.near button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 16px;height:auto}
+.near button[hidden]{display:none}
+.near b{font-weight:400;font-size:20px}.near span{font:400 16px/1.4 'IBM Plex Sans KR','Malgun Gothic',sans-serif}
+/* 카드 크게 보기 */
+#slides img{cursor:zoom-in}
+#zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0f2233;overflow:hidden}
+#zoom[open]{display:flex;flex-direction:column}
+#zoom .bar{flex:none;background:var(--paper);position:static}
+.zbox{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:contain}
+.zbox img{margin:auto;max-width:100%;max-height:100%;display:block;cursor:zoom-in}
+#zoom.on .zbox img{max-width:none;max-height:none;width:180vw;cursor:zoom-out}
+@media(min-width:700px){#zoom.on .zbox img{width:min(1080px,130vh)}}
+.hrow{flex-wrap:wrap;row-gap:10px}.hbtns{flex:0 1 auto;margin-left:auto}
+@media(min-width:1001px){.hbtns .hbtn{font-size:16px;min-height:42px;padding:9px 12px}}
+@media(max-width:1000px){.hbtns{margin-left:0;justify-content:flex-start}}
+.big .hrow h1{font-size:calc(clamp(38px,7vw,64px)/1.22)}.big .hrow{justify-content:flex-start}.big .hbtns{justify-content:flex-start;margin-left:0}.big header .wxs{margin:0}
+@media(max-width:640px){.hbtns .hbtn{padding:8px 10px}.big .hbtns .hbtn{padding:8px 9px;font-size:15px}}
