@@ -174,3 +174,9 @@ body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.
 @media(max-width:1000px){.hbtns{margin-left:0;justify-content:flex-start}}
 .big .hrow h1{font-size:calc(clamp(38px,7vw,64px)/1.22)}.big .hrow{justify-content:flex-start}.big .hbtns{justify-content:flex-start;margin-left:0}.big header .wxs{margin:0}
 @media(max-width:640px){.hbtns .hbtn{padding:8px 10px}.big .hbtns .hbtn{padding:8px 9px;font-size:15px}}
+/* 휴대폰 첫 화면: 제목, 단추, 음악과 날씨 한 줄 */
+@media(max-width:640px){header:has(.wxs){display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:12px 0 14px}
+header:has(.wxs) .hrow{display:contents}header:has(.wxs)>p{display:none}header:has(.wxs) h1,header:has(.wxs) .hbtns{flex:0 0 100%}header:has(.wxs) h1{font-size:34px}
+header:has(.wxs) .hbtns{order:1}header .bgm{order:2;margin:0;flex:1 1 auto;width:min-content}header .bgm button{padding:8px 10px}
+header .wxs{order:3;margin:0;flex:0 0 auto;display:flex;gap:6px;min-height:48px;padding:4px 10px}.wxs .bot,.wxs .rn{display:none}.wxs .wi{font-size:22px}
+.big header:has(.wxs) h1{font-size:32px}}
