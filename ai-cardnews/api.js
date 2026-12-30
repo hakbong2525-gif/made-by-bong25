@@ -62,7 +62,8 @@ const API = (() => {
     uploadSong: async (blob, ext) => { const n = crypto.randomUUID() + '.' + ext, type = ext === 'mp3' ? 'audio/mpeg' : 'audio/mp4'; await authed('/storage/v1/object/songs/' + n, { method: 'POST', body: new Blob([blob], { type }), headers: { 'Content-Type': type, 'Cache-Control': 'max-age=31536000' } }); return n; },
     dropSongFile: f => f.startsWith('bgm/') ? null : authed('/storage/v1/object/songs', { method: 'DELETE', body: { prefixes: [f] } }),
     login: async (email, password) => keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
-    recover: email => call('/auth/v1/recover', { method: 'POST', body: { email } }),
+    // 메일 링크를 누르면 지금 보고 있는 이 글쓰기 화면으로 돌아오게 한다 (빼면 없는 주소로 가서 404가 뜸)
+    recover: email => call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: { email } }),
     adopt: h => keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }),
     setPassword: async password => authed('/auth/v1/user', { method: 'PUT', body: { password } }),
     logout: async () => { try { await authed('/auth/v1/logout?scope=local', { method: 'POST' }); } catch (e) {} save(null); },
