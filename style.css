@@ -198,3 +198,15 @@ button.first{flex:none;display:flex;align-items:center;gap:12px;width:min(290px,
 .find button{border-radius:999px}.find .go{width:44px;height:44px;padding:0;border:0;background:var(--ink);display:grid;place-items:center}
 .find .go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
 @media(min-width:761px) and (max-width:1200px){.find:has(#qx:not([hidden])) .go{display:none}}
+/* 퐁당귤 친구들: 자리마다 작게 한 명씩 */
+.first img{object-fit:contain}
+.bgm .gc{width:34px;height:34px;object-fit:contain;align-self:center;margin:0 -4px 0 8px;flex:none}
+#past::before{content:"";display:inline-block;width:52px;height:46px;margin-right:8px;vertical-align:-8px;background:url(img/ui/gyul/artist.webp) center/contain no-repeat}
+.note{display:flex;flex-direction:column;justify-content:center;min-height:120px;padding-left:112px;background:var(--paper) url(img/ui/gyul/sleepy.webp) 22px center/74px auto no-repeat}
+.posts .empty{padding-left:52px;background:url(img/ui/gyul/cook.webp) left center/42px auto no-repeat;min-height:52px;display:flex;align-items:center}
+header p .hc{width:44px;height:44px;object-fit:contain;vertical-align:middle;margin:-6px 6px 0 0}
+footer{position:relative;padding-right:84px}
+footer .fg{position:absolute;right:4px;bottom:14px;width:64px;height:auto;transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){footer .fg{animation:roll 6s ease-in-out infinite}}
+@keyframes roll{0%,60%,100%{transform:none}70%{transform:translateX(-10px) rotate(-3deg)}80%{transform:translateX(4px) rotate(2deg)}90%{transform:translateX(-2px)}}
+@media(max-width:640px){.bgm .gc{width:30px;height:30px;margin-left:6px}#past::before{width:44px;height:38px}.note{padding-left:96px;background-size:62px auto;background-position:18px center}footer .fg{width:54px}}
