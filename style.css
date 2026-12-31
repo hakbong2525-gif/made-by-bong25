@@ -204,7 +204,7 @@ button.first{flex:none;display:flex;align-items:center;gap:12px;width:min(290px,
 #past::before{content:"";display:inline-block;width:52px;height:46px;margin-right:8px;vertical-align:-8px;background:url(img/ui/gyul/artist.webp) center/contain no-repeat}
 .note{display:flex;flex-direction:column;justify-content:center;min-height:120px;padding-left:112px;background:var(--paper) url(img/ui/gyul/sleepy.webp) 22px center/74px auto no-repeat}
 .posts .empty{padding-left:52px;background:url(img/ui/gyul/cook.webp) left center/42px auto no-repeat;min-height:52px;display:flex;align-items:center}
-header p .hc{width:44px;height:44px;object-fit:contain;vertical-align:middle;margin:-6px 6px 0 0}
+h2 .hg{width:52px;height:46px;object-fit:contain;margin-right:8px;vertical-align:-8px}
 footer{position:relative;padding-right:84px}
 footer .fg{position:absolute;right:4px;bottom:14px;width:64px;height:auto;transform-origin:50% 100%}
 @media(prefers-reduced-motion:no-preference){footer .fg{animation:roll 6s ease-in-out infinite}}
