@@ -1,4 +1,4 @@
-// 고증 제보: 보고 있는 인물과 그림 번호를 함께 보낸다. 제보는 관리자만 볼 수 있다 (읽는 곳: ../ai-cardnews/admin.html)
+// 고증 제보: 보고 있는 인물과 그림 번호를 함께 보낸다. 제보는 관리자만 볼 수 있다 (읽는 곳: ../admin.html)
 // index.html의 person()이 mountReport(인물, 지금 그림 번호)를 부르므로, 인물을 새로 더해도 단추가 저절로 생긴다
 (() => {
   const css = document.createElement('style');

@@ -9,7 +9,7 @@
 </head>
 <body>
 <div class="wrap">
-<header><h1><a href="../">AI 하루 한 장</a></h1><p>카드뉴스를 올리고 고치는 곳입니다.</p></header>
+<header><h1><a href="./">AI 하루 한 장</a></h1><p>카드뉴스를 올리고 고치는 곳입니다.</p></header>
 <main>
 <div class="note" id="off" hidden><p>아직 저장 창고가 연결되지 않았어요.</p><p>수파베이스를 연결하면 여기에서 글을 쓸 수 있어요.</p></div>
 <form class="panel" id="login" hidden>
@@ -44,8 +44,8 @@
 <h2 id="gft">내가 만든 게임 올리기</h2>
 <label for="gti">게임 이름</label><input id="gti" maxlength="60" required>
 <label for="gde">짧은 설명</label><textarea id="gde" maxlength="300"></textarea>
-<label for="gur">게임 주소</label><input id="gur" maxlength="500" required placeholder="../neon-runner/ 또는 https://...">
-<p class="hint">이 저장소 안의 게임은 ../폴더이름/ 처럼 적고, 다른 곳의 게임은 https:// 로 시작하는 주소를 적어요.</p>
+<label for="gur">게임 주소</label><input id="gur" maxlength="500" required placeholder="./neon-runner/ 또는 https://...">
+<p class="hint">이 저장소 안의 게임은 ./폴더이름/ 처럼 적고, 다른 곳의 게임은 https:// 로 시작하는 주소를 적어요.</p>
 <label for="gim">대표 그림 (없어도 돼요)</label><input id="gim" type="file" accept="image/*">
 <div class="two"><div><label for="gso">순서 (작은 수가 앞)</label><input id="gso" type="number" value="0" step="1"></div><div><label for="gbt">단추 글자 (비워 두면 '게임하기')</label><input id="gbt" maxlength="20"></div></div>
 <label class="check"><input type="checkbox" id="gwi"> '작업중' 귤 그림 붙이기</label>
@@ -64,7 +64,7 @@
 <button id="lo">로그아웃</button>
 </div>
 </main>
-<footer><a href="../">홈페이지 보기</a></footer>
+<footer><a href="./">홈페이지 보기</a></footer>
 </div>
 <script src="config.js?v=20261228i"></script>
 <script src="api.js?v=20261230x"></script>
@@ -136,7 +136,7 @@ async function games() {
 $('gcc').onclick = gReset;
 $('gform').onsubmit = async e => {
   e.preventDefault(); const url = $('gur').value.trim();
-  if (!/^(https:\/\/|\.\.\/|\.\/|\/)/.test(url)) return msg('gm', '게임 주소는 https:// 나 ../ 로 시작해야 해요.', true);
+  if (!/^(https:\/\/|\.\.\/|\.\/|\/)/.test(url)) return msg('gm', '게임 주소는 https:// 나 ./ 로 시작해야 해요.', true);
   $('gsv').disabled = true; msg('gm', '저장하는 중이에요.');
   try {
     const g = { title: $('gti').value.trim(), description: $('gde').value.trim(), url, sort: Number($('gso').value) || 0, button: $('gbt').value.trim() || null, wip: $('gwi').checked };

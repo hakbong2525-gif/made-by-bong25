@@ -2,19 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- AI 하루 한 장 첫 화면. 그림·음악·글쓰기 파일은 ai-cardnews/ 폴더에 있고, 아래 base 덕분에 이 화면은 그 폴더 기준으로 파일을 불러와요. 첫 화면은 이 파일을 고치세요 (ai-cardnews/index.html 은 넘겨주기 전용). -->
-<base href="ai-cardnews/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 하루 한 장</title>
 <meta name="description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.">
 <link rel="preconnect" href="https://dbdbbpjroiykqhlhhqtn.supabase.co" crossorigin>
-<meta property="og:type" content="website"><meta property="og:title" content="AI 하루 한 장"><meta property="og:description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다."><meta property="og:url" content="https://hakbong2525-gif.github.io/made-by-bong25/"><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/ui/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="AI 하루 한 장"><meta property="og:description" content="AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다."><meta property="og:url" content="https://hakbong2525-gif.github.io/made-by-bong25/"><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/img/ui/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/ui/icon.png"><link rel="apple-touch-icon" href="img/ui/icon-180.png">
 <link rel="stylesheet" href="style.css?v=20261230y">
 </head>
 <body>
 <div class="wrap">
-<header><div class="hrow"><h1 class="brand"><a href="../"><img src="img/ui/mascot.webp" alt="" width="360" height="360">AI 하루 한 장</a></h1><p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p><span class="hbtns"><a class="btn hbtn" href="inquiry.html">문의 게시판</a><a class="btn hbtn" href="games.html">내가 만든 게임</a></span></div><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p>
+<header><div class="hrow"><h1 class="brand"><a href="./"><img src="img/ui/mascot.webp" alt="" width="360" height="360">AI 하루 한 장</a></h1><p class="wxs" id="wx" aria-label="제주시 날씨"><span class="wi" id="wxIcon" aria-hidden="true">⏳</span><span class="top"><b id="wxTemp">--°</b><span class="wd" id="wxDesc">제주시</span><span class="rn" id="wxRain">☔ --%</span></span><span class="bot"><i class="hi" id="wxHi">최고 --°</i><i class="lo" id="wxLo">최저 --°</i><small>제주시 · Open-Meteo</small></span></p><span class="hbtns"><a class="btn hbtn" href="inquiry.html">문의 게시판</a><a class="btn hbtn" href="games.html">내가 만든 게임</a></span></div><p>AI가 처음인 분을 위한 카드뉴스를 하루에 한 편씩 올립니다.</p>
 <div class="bgm" id="bgm" role="group" aria-label="배경음악" hidden><button id="bgmPlay"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg><span id="bgmLabel">음악 켜기</span></button><p id="bgmName" aria-live="polite"></p><button id="bgmNext"><span>다음 곡</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v12l8.5-6zM11.5 2H14v12h-2.5z"/></svg></button></div></header>
 <main>
 <div class="tools"><div class="find" id="find" hidden><label for="q">검색</label><input id="q" type="search" placeholder="검색어를 입력해 주세요" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden>지우기</button><button type="button" class="go" aria-label="검색하기" onclick="q.value.trim() ? q.blur() : q.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>

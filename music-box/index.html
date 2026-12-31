@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나만의 음악상자</title>
 <meta name="description" content="제주와 김만덕, 봄과 겨울비를 담은 노래를 표지 그림, 가사와 함께 듣는 곳이에요.">
-<meta property="og:title" content="나만의 음악상자"><meta property="og:description" content="제주와 김만덕, 봄과 겨울비를 담은 노래를 가사와 함께 들어 보세요."><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/ai-cardnews/img/games/music-box.jpg">
+<meta property="og:title" content="나만의 음악상자"><meta property="og:description" content="제주와 김만덕, 봄과 겨울비를 담은 노래를 가사와 함께 들어 보세요."><meta property="og:image" content="https://hakbong2525-gif.github.io/made-by-bong25/img/games/music-box.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--wall:#3b1f2b;--deep:#2a141e;--wood:#7a4a2b;--brass:#e0b04c;--ink:#f8efdf;--mut:#d3bcae;--serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
@@ -51,17 +51,17 @@ footer{margin-top:52px;padding:22px 0 36px;border-top:1px solid #6d4453;color:va
 <h2 class="part">담긴 노래 <span id="cnt"></span></h2><ul id="list"></ul>
 <section id="lys" hidden><h2 class="part">가사</h2><p id="ly"></p></section>
 </main>
-<footer><p>made by bong25 · <a href="../">AI 하루 한 장</a> · <a href="../ai-cardnews/games.html">내가 만든 게임</a></p><p id="vstat" hidden></p></footer>
+<footer><p>made by bong25 · <a href="../">AI 하루 한 장</a> · <a href="../games.html">내가 만든 게임</a></p><p id="vstat" hidden></p></footer>
 </div>
-<script src="../ai-cardnews/config.js?v=20261228i"></script>
-<script src="../ai-cardnews/api.js?v=20261229c"></script>
+<script src="../config.js?v=20261228i"></script>
+<script src="../api.js?v=20261229c"></script>
 <script src="lyrics.js?v=4"></script>
 <script>
 (function () {
   const $ = i => document.getElementById(i), a = new Audio(); a.preload = 'none';
   let songs = [], i = 0, on = false, fails = 0, one = false;
   const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
-  const src = f => f.startsWith('bgm/') ? '../ai-cardnews/' + f : API.song(f);
+  const src = f => f.startsWith('bgm/') ? '../' + f : API.song(f);
   // 처음부터 있던 노래는 표지 그림이 있고, 나중에 올린 노래는 기본 그림을 쓴다
   const cover = f => { const m = f.match(/^bgm\/(0[1-9]|1[0-9])\.(m4a|mp3)$/); return m && m[1] !== '02' ? 'img/' + m[1] + '.jpg' : 'img/none.svg'; };
   function draw() {
