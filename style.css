@@ -203,7 +203,11 @@ button.first{flex:none;display:flex;align-items:center;gap:12px;width:min(290px,
 .bgm .gc{width:34px;height:34px;object-fit:contain;align-self:center;margin:0 -4px 0 8px;flex:none}
 #past::before{content:"";display:inline-block;width:52px;height:46px;margin-right:8px;vertical-align:-8px;background:url(img/ui/gyul/artist.webp) center/contain no-repeat}
 .note{display:flex;flex-direction:column;justify-content:center;min-height:120px;padding-left:112px;background:var(--paper) url(img/ui/gyul/sleepy.webp) 22px center/74px auto no-repeat}
-.posts .empty{padding-left:52px;background:url(img/ui/gyul/cook.webp) left center/42px auto no-repeat;min-height:52px;display:flex;align-items:center}
+.posts .empty{padding-left:52px;background:url(img/ui/gyul/bubble.webp) left center/42px auto no-repeat;min-height:52px;display:flex;align-items:center}
+.note.sorry{background-image:url(img/ui/gyul/sorry.webp);background-size:auto 84px}
+#qm:not(:empty),#cm:not(:empty){min-height:52px;padding-left:52px;display:flex;align-items:center;background:url(img/ui/gyul/counsel.webp) left center/42px auto no-repeat}
+#cm:not(:empty){background-image:url(img/ui/gyul/bubble.webp)}
+#qm.bad:not(:empty),#cm.bad:not(:empty){background-image:url(img/ui/gyul/sorry.webp);background-size:auto 46px}
 h2 .hg{width:52px;height:46px;object-fit:contain;margin-right:8px;vertical-align:-8px}
 footer{position:relative;padding-right:84px}
 footer .fg{position:absolute;right:4px;bottom:14px;width:64px;height:auto;transform-origin:50% 100%}
