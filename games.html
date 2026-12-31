@@ -30,7 +30,7 @@ const say = (a, b) => { $('note').hidden = !a; $('note').replaceChildren(...[a, 
 const card = g => el('li', { className: 'game' },
   el('a', { className: 'shot' + (g.thumb ? '' : ' none'), href: g.url, tabIndex: -1 }, g.thumb ? el('img', { src: API.img(g.thumb), alt: '', loading: 'lazy' }) : '🎮'),
   el('div', { className: 'gt' }, el('h2', { textContent: g.title }), g.description ? el('p', { textContent: g.description }) : null,
-    el('a', { className: 'btn play', href: g.url, textContent: (g.button || '게임하기') + ' →' })), g.wip ? el('img', { className: 'wip', src: 'img/wip.webp', alt: '작업 중' }) : null);
+    el('a', { className: 'btn play', href: g.url, textContent: (g.button || '게임하기') + ' →' })), g.wip ? el('img', { className: 'wip', src: 'img/wip.webp?v=2', alt: '작업 중' }) : null);
 (async () => {
   try { if (API.ready && API.visit) API.visit(); } catch (e) {}
   if (!API.ready) return say('게임을 준비하고 있어요.');
