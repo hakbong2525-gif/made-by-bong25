@@ -214,9 +214,9 @@ footer .fg{position:absolute;right:4px;bottom:14px;width:64px;height:auto;transf
 @media(prefers-reduced-motion:no-preference){footer .fg{animation:roll 6s ease-in-out infinite}}
 @keyframes roll{0%,60%,100%{transform:none}70%{transform:translateX(-10px) rotate(-3deg)}80%{transform:translateX(4px) rotate(2deg)}90%{transform:translateX(-2px)}}
 @media(max-width:640px){.bgm .gc{width:30px;height:30px;margin-left:6px}#past::before{width:44px;height:38px}.note{padding-left:96px;background-size:62px auto;background-position:18px center}footer .fg{width:54px}}
-/* 지난 카드뉴스 제목 옆 특산품 캐릭터 지도 */
-.prow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px}.prow .sec{margin:0}
+/* 맨 아래 오른쪽 특산품 캐릭터 지도 */
 button.mapb{flex:none;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;text-align:left}
 .mapb img{width:84px;height:112px;flex:none;border-radius:4px;display:block}
 .mapb b{display:block;font-weight:400;font-size:19px;line-height:1.25}.mapb small{display:block;font:400 15px/1.35 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--sub)}
-@media(max-width:640px){.prow{flex-direction:column;align-items:stretch}.mapb img{width:72px;height:96px}}
+footer.hasmap{min-height:170px;padding-right:310px}footer .mapb{position:absolute;right:0;bottom:14px;color:var(--ink)}
+@media(max-width:640px){footer.hasmap{min-height:0;padding-right:0}footer .mapb{position:static;width:100%;margin:0 0 16px}.mapb img{width:72px;height:96px}}
