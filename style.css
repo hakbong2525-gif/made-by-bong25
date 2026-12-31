@@ -167,13 +167,13 @@ body:has(.ground){display:flex;flex-direction:column;min-height:100vh}body:has(.
 .near b{font-weight:400;font-size:20px}.near span{font:400 16px/1.4 'IBM Plex Sans KR','Malgun Gothic',sans-serif}
 /* 카드 크게 보기 */
 #slides img{cursor:zoom-in}
-#zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0f2233;overflow:hidden}
-#zoom[open]{display:flex;flex-direction:column}
-#zoom .bar{flex:none;background:var(--paper);position:static}
+:is(#zoom,#map){width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0f2233;overflow:hidden}
+:is(#zoom,#map)[open]{display:flex;flex-direction:column}
+:is(#zoom,#map) .bar{flex:none;background:var(--paper);position:static}
 .zbox{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:contain}
 .zbox img{margin:auto;max-width:100%;max-height:100%;display:block;cursor:zoom-in}
-#zoom.on .zbox img{max-width:none;max-height:none;width:180vw;cursor:zoom-out}
-@media(min-width:700px){#zoom.on .zbox img{width:min(1080px,130vh)}}
+:is(#zoom,#map).on .zbox img{max-width:none;max-height:none;width:180vw;cursor:zoom-out}
+@media(min-width:700px){:is(#zoom,#map).on .zbox img{width:min(1080px,130vh)}}
 .hrow{flex-wrap:wrap;row-gap:10px}.hbtns{flex:0 1 auto;margin-left:auto}
 @media(min-width:1001px){.hbtns .hbtn{font-size:16px;min-height:42px;padding:9px 12px}}
 @media(max-width:1000px){.hbtns{margin-left:0;justify-content:flex-start}}
@@ -214,3 +214,9 @@ footer .fg{position:absolute;right:4px;bottom:14px;width:64px;height:auto;transf
 @media(prefers-reduced-motion:no-preference){footer .fg{animation:roll 6s ease-in-out infinite}}
 @keyframes roll{0%,60%,100%{transform:none}70%{transform:translateX(-10px) rotate(-3deg)}80%{transform:translateX(4px) rotate(2deg)}90%{transform:translateX(-2px)}}
 @media(max-width:640px){.bgm .gc{width:30px;height:30px;margin-left:6px}#past::before{width:44px;height:38px}.note{padding-left:96px;background-size:62px auto;background-position:18px center}footer .fg{width:54px}}
+/* 지난 카드뉴스 제목 옆 특산품 캐릭터 지도 */
+.prow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px}.prow .sec{margin:0}
+button.mapb{flex:none;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;text-align:left}
+.mapb img{width:84px;height:112px;flex:none;border-radius:4px;display:block}
+.mapb b{display:block;font-weight:400;font-size:19px;line-height:1.25}.mapb small{display:block;font:400 15px/1.35 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--sub)}
+@media(max-width:640px){.prow{flex-direction:column;align-items:stretch}.mapb img{width:72px;height:96px}}
