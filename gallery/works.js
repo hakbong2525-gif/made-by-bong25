@@ -39,7 +39,8 @@ window.ROOMS = [
     { img: 'gyul/mail', title: '우체부귤', cap: '편지 가방을 메고 소식을 전하러 가요.', raw: true },
     { img: 'gyul/sleepy', title: '쿨쿨귤', cap: '잠옷 모자를 쓰고 별 인형을 안고 꾸벅꾸벅 졸아요.', raw: true },
     { img: 'gyul/sorry', title: '미안귤', cap: '식은땀을 흘리며 꾸벅 고개를 숙여요.', raw: true },
-    { img: 'gyul/ttukttak', title: '뚝딱귤', cap: '안전모를 쓰고 공구를 들고 뚝딱뚝딱 고쳐요.', raw: true }
+    { img: 'gyul/ttukttak', title: '뚝딱귤', cap: '안전모를 쓰고 공구를 들고 뚝딱뚝딱 고쳐요.', raw: true },
+    { img: 'gyul/hoppang', title: '호빵귤', cap: '털모자에 목도리, 벙어리장갑까지 꽁꽁 싸매고 뜨거운 차를 호호 불어요.', raw: true }
   ]},
   { id: 'korea-friends', no: '제5전시실', name: '전국 캐릭터 모음', intro: '열일곱 시도와 열한 섬에서 온 특산품 친구들을 한 명씩 만나 보세요.', small: true, works: [
     { img: 'korea28/seolleongtang', title: '뜨끈설렁탕', by: '서울', cap: '서울의 오랜 국물 음식 설렁탕 친구예요. 숟가락을 들고 김이 모락모락 나는 따뜻한 웃음을 건네요.', raw: true },
