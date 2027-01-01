@@ -17,13 +17,11 @@ a{color:inherit}
 :focus-visible{outline:3px solid #b5651d;outline-offset:3px}
 .in{max-width:1120px;margin:auto;padding:0 18px}
 /* 입구 간판 */
-header{text-align:center;padding:0 0 8px}
-h1{display:inline-block;margin:0 auto;padding:12px 34px 16px;background:var(--wood);border:4px solid var(--gold);border-top:0;border-radius:0 0 8px 8px;color:#f6dc9a;font-size:clamp(30px,6.4vw,50px);letter-spacing:.04em;box-shadow:0 6px 0 #0000001a;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.sub{margin:14px 0 0;color:var(--mut)}
-.guide{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px auto 0;max-width:560px}
-.guide img{width:86px;height:auto;flex:none}
-.guide p{position:relative;margin:0 0 18px;padding:12px 16px;background:#fff;border:2px solid var(--wall2);border-radius:14px;text-align:left;font-size:16px}
-.guide p::before{content:"";position:absolute;left:-10px;bottom:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+header{text-align:center;padding:56px 0 8px}
+h1{display:inline-block;margin:0 auto;padding:12px 34px 16px;background:var(--wood);border:4px solid var(--gold);border-radius:8px;color:#f6dc9a;font-size:clamp(30px,6.4vw,50px);letter-spacing:.04em;box-shadow:0 6px 0 #0000001a;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.intro{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px auto 0;max-width:640px}
+.intro img{width:80px;height:auto;flex:none}
+.intro p{margin:0;color:var(--mut);text-align:left}
 /* 전시실 안내 */
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 6px}
 nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--mat);border:2px solid var(--wall2);text-decoration:none;font-size:15px;font-weight:700}
@@ -83,7 +81,7 @@ footer p{margin:4px 0}
   .small .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .frame{padding:6px;border-width:6px}.wide .frame{border-width:10px}
   .label{padding:6px 8px}.label b{font-size:16px}.label span{font-size:14px}
-  .guide img{width:64px}.guide p{font-size:15px}
+  header{padding-top:36px}.intro img{width:60px}.intro p{font-size:15px}
   .lb-txt{grid-template-columns:1fr 1fr}.lb-txt div{grid-column:1/-1;grid-row:1}
   .lb-pic img.big{width:260%}
 }
@@ -92,8 +90,7 @@ footer p{margin:4px 0}
 <div class="in">
 <header>
 <h1>BONG25 미술관</h1>
-<p class="sub">제주의 아침 풍경부터 특산품 캐릭터 친구들까지, 직접 만든 그림을 모았어요.</p>
-<div class="guide"><img src="img/gyul/artist.webp" alt="" width="160" height="136"><p>어서 오세요! 안내를 맡은 퐁당귤이에요. 그림을 누르면 크게 볼 수 있어요.</p></div>
+<div class="intro"><img src="img/gyul/artist.webp" alt="" width="160" height="136"><p>제주의 아침 풍경부터 특산품 캐릭터 친구들까지, 직접 만든 그림을 모았어요.</p></div>
 <nav id="nav" aria-label="전시실"></nav>
 </header>
 <main id="rooms"></main>
