@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1626">
+<title>럭키 그랩 조종기</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1626; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 16px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: 24px; }
+  #st { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 16px; font-size: 15px; font-weight: bold; background: #6b7890; }
+  #st.ok { background: #2ea05a; } #st.wait { background: #c9891a; } #st.bad { background: #c94a4a; }
+  #info { margin-top: 10px; color: #ffd23f; font-size: 17px; font-weight: bold; min-height: 22px; }
+  .top { text-align: center; }
+  #pad { position: relative; width: 240px; height: 240px; }
+  .ar { position: absolute; width: 80px; height: 80px; border: 0; border-radius: 18px; background: #283854; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .ar svg { width: 34px; height: 34px; fill: #fff; }
+  .ar.on { background: #ffd23f; } .ar.on svg { fill: #1b304d; }
+  #u { left: 80px; top: 0; } #d { left: 80px; bottom: 0; } #l { left: 0; top: 80px; } #r { right: 0; top: 80px; }
+  #go { width: 150px; height: 150px; border-radius: 50%; border: 0; background: #ffd23f; color: #1b304d; font: bold 34px sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); touch-action: none; }
+  #go.on { transform: scale(.94); background: #ffc400; }
+  #laser { border: 2px solid #78869e; background: none; color: #c3cde0; font: bold 15px sans-serif; padding: 8px 22px; border-radius: 18px; }
+  #laser.lit { border-color: #ff4a4a; background: rgba(255,74,74,.25); color: #fff; }
+  #help { text-align: center; line-height: 1.7; color: #c3cde0; font-size: 17px; padding: 0 12px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    main { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 12px 40px; }
+    .top { width: 100%; } h1 { font-size: 20px; }
+    #pad { transform: scale(.85); } #go { width: 130px; height: 130px; }
+  }
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="top"><h1>럭키 그랩 조종기</h1><div id="st">연결하는 중</div><div id="info"></div></div>
+  <div id="pad">
+    <button class="ar" id="u" aria-label="위로"><svg viewBox="0 0 24 24"><path d="M12 4 22 18H2z"/></svg></button>
+    <button class="ar" id="l" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M4 12 18 2v20z"/></svg></button>
+    <button class="ar" id="r" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M20 12 6 22V2z"/></svg></button>
+    <button class="ar" id="d" aria-label="아래로"><svg viewBox="0 0 24 24"><path d="M12 20 2 6h20z"/></svg></button>
+  </div>
+  <button id="go">시작</button>
+  <button id="laser">레이저</button>
+</main>
+<script src="../config.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+const $ = (id) => document.getElementById(id);
+const room = new URLSearchParams(location.search).get('room') || '';
+const st = (t, c) => { $('st').textContent = t; $('st').className = c || ''; };
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} };
+
+if (!/^\d{5}$/.test(room) || !window.SB) {
+  $('main').innerHTML = '<div id="help"><b style="color:#ffd23f;font-size:22px">럭키 그랩 조종기</b><br><br>컴퓨터에서 럭키 그랩 게임을 열고,<br>화면 오른쪽 아래의 QR을<br>폰 카메라로 찍어 주세요.</div>';
+} else {
+  const sb = createClient(SB.url, SB.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const ch = sb.channel('lucky-grab-' + room, { config: { broadcast: { self: false } } });
+  let ready = false, lastState = 0;
+  const send = (m) => { if (ready) ch.send({ type: 'broadcast', event: 'cmd', payload: m }); };
+
+  ch.on('broadcast', { event: 'state' }, ({ payload: s }) => {
+    if (!s) return;
+    lastState = Date.now();
+    st('연결됐어요', 'ok');
+    $('go').textContent = s.phase === 'ready' ? '시작' : s.phase === 'over' ? '다시 하기' : '잡기';
+    $('go').style.fontSize = s.phase === 'over' ? '28px' : '';
+    const n = Number(s.score) || 0;
+    $('info').textContent = s.phase === 'ready' ? '큰 단추를 누르면 시작해요' : s.phase === 'over' ? '끝! ' + n + '개 뽑았어요' : '뽑은 구슬 ' + n + '개';
+    $('laser').classList.toggle('lit', !!s.laser);
+  });
+  ch.subscribe((status) => {
+    ready = status === 'SUBSCRIBED';
+    if (ready) { st('컴퓨터 화면을 찾는 중', 'wait'); send({ type: 'hello' }); }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') st('연결이 안 돼요. 새로고침해 주세요', 'bad');
+  });
+  // 게임 화면을 못 찾았으면 다시 부르고, 찾은 뒤에는 연결 확인 신호를 보낸다
+  setInterval(() => {
+    if (!ready) return;
+    if (Date.now() - lastState > 15000) { if (lastState) st('컴퓨터 화면을 찾는 중', 'wait'); send({ type: 'hello' }); }
+    else send({ type: 'ping' });
+  }, 4000);
+
+  // 화살표: 누르고 있는 동안 방향을 계속 보낸다 (집게가 내려갔다 오는 동안 누른 것도 먹게)
+  const held = new Set();
+  let sx = 0, sz = 0;
+  const sendDir = (force) => {
+    const x = (held.has('r') ? 1 : 0) - (held.has('l') ? 1 : 0);
+    const z = (held.has('d') ? 1 : 0) - (held.has('u') ? 1 : 0);
+    if (force || x !== sx) send({ type: 'move', dir: x });
+    if (force || z !== sz) send({ type: 'moveZ', dir: z });
+    sx = x; sz = z;
+  };
+  for (const id of ['u', 'd', 'l', 'r']) {
+    const b = $(id);
+    const up = () => { if (!held.has(id)) return; held.delete(id); b.classList.remove('on'); sendDir(); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} held.add(id); b.classList.add('on'); buzz(); sendDir(); });
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('lostpointercapture', up);
+  }
+  setInterval(() => { if (held.size) sendDir(true); }, 150);
+
+  const go = $('go');
+  go.addEventListener('pointerdown', (e) => { e.preventDefault(); go.classList.add('on'); buzz(); send({ type: 'action' }); });
+  go.addEventListener('pointerup', () => go.classList.remove('on'));
+  go.addEventListener('pointercancel', () => go.classList.remove('on'));
+  $('laser').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); send({ type: 'laser' }); });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // 폰 화면이 저절로 꺼지지 않게 (되는 폰에서만)
+  const keepOn = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (_) {} };
+  keepOn();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepOn(); });
+}
+</script>
+</body>
+</html>

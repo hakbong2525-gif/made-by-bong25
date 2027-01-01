@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="집게로 유리구슬을 뽑아 열두 띠 동물을 모으는 컴퓨터용 게임이에요.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="집게로 유리구슬을 뽑아 열두 띠 동물을 모으는 게임이에요. 컴퓨터는 키보드나 폰 조종기로, 폰·태블릿은 화면 단추로 해요.">
 <title>BONG25 뽑기 게임</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1626; }
@@ -24,6 +24,37 @@
   #result { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); color: #ffd23f; font: bold 90px sans-serif; text-shadow: 0 4px 16px #000; text-align: center; display: none; }
   #keys { position: fixed; left: 24px; bottom: 24px; color: #fff; font: bold 18px sans-serif; line-height: 1.7; background: rgba(13,22,38,.75); padding: 10px 16px; border-radius: 12px; }
   #keys b { color: #ffd23f; }
+
+  /* ===== 폰·태블릿 화면 단추 ===== */
+  #touch { display: none; }
+  body.touch #keys { display: none; }
+  body.touch #touch { display: block; }
+  #touch button { position: fixed; z-index: 6; border: 0; color: #fff; font: bold 20px sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #touch .ar { width: 68px; height: 68px; border-radius: 16px; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; }
+  #touch .ar svg { width: 30px; height: 30px; fill: #fff; }
+  #touch .ar.on { background: rgba(255,210,63,.75); }
+  #t-u { left: 96px; bottom: 176px; } #t-d { left: 96px; bottom: 24px; } #t-l { left: 20px; bottom: 100px; } #t-r { left: 172px; bottom: 100px; }
+  #t-grab { right: 28px; bottom: 36px; width: 124px; height: 124px; border-radius: 50%; background: rgba(255,210,63,.92); color: #1b304d !important; font-size: 30px !important; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  #t-grab.on { transform: scale(.94); background: #ffc400; }
+  #t-laser { right: 20px; top: 20px; padding: 10px 16px; border-radius: 20px; background: rgba(255,255,255,.2); font-size: 16px !important; }
+  #t-laser.lit { background: rgba(255,74,74,.75); }
+  /* ===== 폰 조종기 QR (컴퓨터 화면) ===== */
+  #link { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: flex; gap: 14px; align-items: center; background: #fff; color: #1b304d; padding: 12px 18px 12px 12px; border-radius: 14px; font: 15px sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  #link[hidden], #linked[hidden] { display: none; }
+  #qr svg { display: block; width: 124px; height: 124px; }
+  #link b { display: block; font-size: 19px; line-height: 1.45; margin-bottom: 8px; }
+  #link span { display: block; color: #6b7890; font-size: 14px; line-height: 1.6; }
+  #linkX { position: absolute; top: 4px; right: 6px; border: 0; background: none; font: 20px sans-serif; color: #9aa5b8; cursor: pointer; }
+  #linked { position: fixed; right: 24px; bottom: 24px; z-index: 6; background: #2ea05a; color: #fff; font: bold 16px sans-serif; padding: 8px 16px; border-radius: 20px; }
+  /* ===== 작은 화면(폰)에서는 글자와 시계를 줄인다 ===== */
+  @media (max-width: 900px), (max-height: 560px) {
+    #hud { top: 8px; left: 10px; transform: scale(.55); transform-origin: top left; }
+    #result { font-size: 56px; }
+    #msg { font-size: 22px; }
+    #touch .ar { width: 58px; height: 58px; }
+    #t-u { left: 78px; bottom: 146px; } #t-d { left: 78px; bottom: 16px; } #t-l { left: 14px; bottom: 81px; } #t-r { left: 142px; bottom: 81px; }
+    #t-grab { width: 104px; height: 104px; right: 20px; bottom: 24px; font-size: 26px !important; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -38,6 +69,10 @@
 <div id="hud"><div id="clock"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="rgba(13,22,38,.75)" stroke="rgba(255,255,255,.2)" stroke-width="12"/><circle id="ring" cx="75" cy="75" r="62" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="0" transform="rotate(-90 75 75)"/></svg><span id="time">60</span></div><div id="collect"></div><div style="display:none">구슬 <span id="score">0</span>개</div></div>
 <div id="result"></div>
 <div id="keys"><b>키보드로 해요</b><br>스페이스: 시작 · 잡기<br>← → ↑ ↓: 집게 움직이기<br>L: 레이저 켜고 끄기</div>
+<div id="touch" oncontextmenu="return false"><button class="ar" id="t-u" data-key="ArrowUp" aria-label="위로"><svg viewBox="0 0 24 24"><path d="M12 4 22 18H2z"/></svg></button><button class="ar" id="t-d" data-key="ArrowDown" aria-label="아래로"><svg viewBox="0 0 24 24"><path d="M12 20 2 6h20z"/></svg></button><button class="ar" id="t-l" data-key="ArrowLeft" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M4 12 18 2v20z"/></svg></button><button class="ar" id="t-r" data-key="ArrowRight" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M20 12 6 22V2z"/></svg></button><button id="t-grab">시작</button><button id="t-laser">레이저</button></div>
+<div id="link" hidden><button id="linkX" aria-label="닫기">×</button><div id="qr"></div><div><b>폰으로 찍으면<br>조종기가 돼요</b><span id="room"></span><span>키보드로도 할 수 있어요</span></div></div>
+<div id="linked" hidden>폰 조종기 연결됨</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -59,11 +94,15 @@ renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 document.body.appendChild(renderer.domElement);
-addEventListener('resize', () => {
+// 세로로 긴 화면(폰을 세워 들 때)에서는 카메라를 뒤로 물려 기계가 양옆까지 다 보이게 한다
+function fitCamera() {
   camera.aspect = innerWidth / innerHeight;
+  camera.position.z = Math.max(35.5, 20 / camera.aspect);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-});
+}
+fitCamera();
+addEventListener('resize', fitCamera);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -475,10 +514,13 @@ const RING_LEN = 389.56;
 const scoreEl = document.getElementById('score');
 const resultEl = document.getElementById('result');
 
-// 게시판용: 폰 조종기 없이 키보드로만 한다 (폰 조종기 버전은 bong25 저장소에 있다)
-const ws = { readyState: 3, send() {} };
+// 폰 조종기: 아래쪽 따로 된 스크립트(QR 연결)가 수파베이스로 폰과 주고받는다. 여기서는 창 안 신호로만 주고받는다
+const ws = { readyState: 1, send(s) { dispatchEvent(new CustomEvent('lg-state', { detail: JSON.parse(s) })); } };
+const grabBtn = document.getElementById('t-grab');
 function broadcast() {
   if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'state', phase: game.phase, score: game.score, laser: laserOn }));
+  grabBtn.textContent = game.phase === 'ready' ? '시작' : game.phase === 'over' ? '다시' : '잡기';
+  document.getElementById('t-laser').classList.toggle('lit', laserOn);
 }
 ws.onopen = broadcast;
 
@@ -524,8 +566,9 @@ function resetGame() {
 }
 
 // ===== 폰에서 오는 신호 =====
-ws.onmessage = (e) => command(JSON.parse(e.data));
+addEventListener('lg-cmd', (e) => command(e.detail));
 function command(msg) {
+  if (msg.type === 'action') { action(); return; }   // 폰 조종기의 큰 단추: 시작 · 잡기 · 다시 하기
   if (msg.type === 'hello') { broadcast(); return; }
   if (msg.type === 'start') { if (game.phase === 'ready') startGame(); return; }
   if (msg.type === 'reset') { resetGame(); return; }
@@ -547,12 +590,34 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'Enter') {
     e.preventDefault();
     if (e.repeat) return;
-    if (game.phase === 'ready') command({ type: 'start' });
-    else if (game.phase === 'over') { if (performance.now() - game.overAt > 1500) command({ type: 'reset' }); }   // 잡기를 누르다 결과가 바로 넘어가지 않게
-    else command({ type: 'grab' });
+    action();
   } else if (e.code === 'KeyL' && !e.repeat) command({ type: 'laser' });
 });
 addEventListener('keyup', (e) => held.delete(e.code));
+// 스페이스 · 화면의 큰 단추 · 폰 조종기의 큰 단추가 모두 이것을 쓴다
+function action() {
+  if (game.phase === 'ready') command({ type: 'start' });
+  else if (game.phase === 'over') { if (performance.now() - game.overAt > 1500) command({ type: 'reset' }); }   // 잡기를 누르다 결과가 바로 넘어가지 않게
+  else command({ type: 'grab' });
+}
+
+// ===== 폰·태블릿: 화면 단추. 화살표 단추는 누르고 있는 동안 키보드 화살표를 누른 것과 같다 =====
+const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch\b/.test(location.search);
+const setTouch = () => document.body.classList.add('touch');
+if (TOUCH) setTouch();
+addEventListener('touchstart', setTouch, { once: true, passive: true });
+for (const b of document.querySelectorAll('#touch [data-key]')) {
+  const code = b.dataset.key;
+  const up = () => { held.delete(code); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} held.add(code); b.classList.add('on'); });
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', up);
+  b.addEventListener('lostpointercapture', up);
+}
+grabBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); grabBtn.classList.add('on'); action(); });
+grabBtn.addEventListener('pointerup', () => grabBtn.classList.remove('on'));
+grabBtn.addEventListener('pointercancel', () => grabBtn.classList.remove('on'));
+document.getElementById('t-laser').addEventListener('pointerdown', (e) => { e.preventDefault(); command({ type: 'laser' }); });
 addEventListener('blur', () => held.clear());
 // 매 화면마다 확인해서, 집게가 돌아온 뒤에도 누르고 있던 키가 그대로 먹게 한다. 키를 안 쓰면 폰 조종기를 건드리지 않는다
 function readKeys() {
@@ -785,6 +850,39 @@ function loop() {
 }
 loop();
 window.__claw = { game, claw, startGame, endGame, resetGame, get laser() { return laserOn; } };   // 시험용
+</script>
+<script type="module">
+// ===== 폰 조종기: 컴퓨터 화면에 QR을 띄우고, 폰(pad.html)과 수파베이스 실시간 신호로 주고받는다 =====
+// 게임 본체와는 창 안 신호(lg-cmd, lg-state)로만 이어져 있어서, 연결이 안 돼도 게임은 그대로 된다
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+const $ = (id) => document.getElementById(id);
+const coarse = matchMedia('(pointer: coarse)').matches || /[?&]touch\b/.test(location.search);
+if (!coarse && window.SB && window.qrcode) {
+  const room = String(10000 + Math.floor(Math.random() * 90000));
+  const padUrl = new URL('pad.html?room=' + room, location.href).href;
+  const q = qrcode(0, 'M'); q.addData(padUrl); q.make();
+  $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $('room').textContent = '방 번호 ' + room;
+  let closed = false, linked = false, lastSeen = 0, ready = false;
+  const show = () => { $('link').hidden = closed || linked || !ready; $('linked').hidden = !linked; };
+  $('linkX').onclick = () => { closed = true; show(); };
+  const sb = createClient(SB.url, SB.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const ch = sb.channel('lucky-grab-' + room, { config: { broadcast: { self: false } } });
+  const OK = new Set(['hello', 'start', 'reset', 'laser', 'move', 'moveZ', 'grab', 'action']);
+  ch.on('broadcast', { event: 'cmd' }, ({ payload: m }) => {
+    if (!m || typeof m.type !== 'string') return;
+    lastSeen = Date.now();
+    if (!linked) { linked = true; show(); }
+    if (!OK.has(m.type)) return;   // ping 같은 것은 연결 확인용
+    const msg = { type: m.type };
+    if (m.type === 'move' || m.type === 'moveZ') msg.dir = Math.sign(Number(m.dir)) || 0;
+    dispatchEvent(new CustomEvent('lg-cmd', { detail: msg }));
+  });
+  addEventListener('lg-state', (e) => { if (ready) ch.send({ type: 'broadcast', event: 'state', payload: e.detail }); });
+  ch.subscribe((status) => { ready = status === 'SUBSCRIBED'; show(); });
+  // 폰이 12초 동안 소식이 없으면 끊긴 것으로 보고 QR을 다시 보여 준다
+  setInterval(() => { if (linked && Date.now() - lastSeen > 12000) { linked = false; show(); } }, 3000);
+}
 </script>
 <script src="../config.js?v=20270101v"></script>
 <script src="../visit-line.js?v=20270101v" data-site="lucky-grab"></script>
