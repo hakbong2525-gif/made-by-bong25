@@ -31,7 +31,7 @@
         box.setAttribute('aria-hidden', 'true');
         box.style.cssText = 'position:fixed;left:50%;bottom:calc(3px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);' +
           'font:11px/1.5 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.38);padding:1px 9px;border-radius:9px;' +
-          'white-space:nowrap;pointer-events:none;z-index:3;opacity:.85';
+          'white-space:nowrap;pointer-events:none;z-index:2147483000;opacity:.85';
         document.body.appendChild(box);
       }
     }
