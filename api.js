@@ -51,7 +51,7 @@ const API = (() => {
     dropComment: id => authed('/rest/v1/comments?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     dropInquiry: id => authed('/rest/v1/inquiries?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
     // 내가 만든 게임: 누구나 보고, 관리자만 올리고 고치고 지운다
-    games: () => call('/rest/v1/games?select=id,title,description,url,thumb,sort,button,wip&order=sort.asc,created_at.desc'),
+    games: () => call('/rest/v1/games?select=id,title,description,url,thumb,sort,button,wip,pc&order=sort.asc,created_at.desc'),
     saveGame: async (g, id) => one(await authed('/rest/v1/games' + (id ? '?id=eq.' + id : ''), { method: id ? 'PATCH' : 'POST', body: g, headers: { Prefer: 'return=representation' } })),
     dropGame: async id => one(await authed('/rest/v1/games?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } })),
     // 배경음악: 누구나 듣고, 관리자만 올리고 고치고 지운다. bgm/ 로 시작하면 이 홈페이지 폴더에 있는 노래
