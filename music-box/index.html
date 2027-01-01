@@ -13,7 +13,10 @@ h1,h2,h3{font-family:var(--serif);line-height:1.3;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .in{max-width:1000px;margin:auto;padding:0 16px}
-h1{width:max-content;max-width:100%;margin:0 auto;padding:8px 28px 12px;background:var(--deep);border:4px solid #a5693f;border-top:0;border-radius:0 0 6px 6px;color:#f6dc9a;font-size:clamp(28px,6vw,44px)}
+h1{width:max-content;max-width:100%;margin:56px auto 0;padding:8px 28px 12px;background:var(--deep);border:4px solid #a5693f;border-radius:6px;color:#f6dc9a;font-size:clamp(28px,6vw,44px)}
+.intro{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px auto 0;max-width:640px}
+.intro img{width:80px;height:auto;flex:none}
+.intro p{margin:0;color:var(--mut);text-align:left}
 /* 음악상자: 뚜껑 안쪽에 지금 노래, 아래에 도는 원통 */
 #box{margin-top:28px;border:10px solid var(--wood);border-radius:10px;background:var(--deep);overflow:hidden}
 #now{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding:24px;align-items:center}
@@ -36,11 +39,12 @@ h1{width:max-content;max-width:100%;margin:0 auto;padding:8px 28px 12px;backgrou
 #list b{display:block;font:700 19px/1.35 var(--serif)}#list small{color:var(--mut);font-size:15px}#list [aria-current=true] small{color:var(--brass)}
 #ly{white-space:pre-line;font-size:19px;line-height:1.95;margin:0;max-width:34em}
 footer{margin-top:52px;padding:22px 0 36px;border-top:1px solid #6d4453;color:var(--mut);font-size:15px}footer a{color:inherit}footer p{margin:0}
-@media(max-width:680px){#now{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}#cover{max-height:46vh;aspect-ratio:auto;height:300px}.ctl button{flex:1 1 auto}.ctl #play{flex:1 0 100%}}
+@media(max-width:680px){h1{margin-top:36px}.intro img{width:60px}.intro p{font-size:15px}#now{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}#cover{max-height:46vh;aspect-ratio:auto;height:300px}.ctl button{flex:1 1 auto}.ctl #play{flex:1 0 100%}}
 @media(prefers-reduced-motion:reduce){#drum{animation:none}}
 </style></head><body>
 <div class="in">
 <h1>나만의 음악상자</h1>
+<div class="intro"><img src="../img/ui/gyul/beat.webp" alt="" width="160" height="159"><p>제주와 김만덕, 봄과 겨울비를 담은 노래를 가사와 함께 들어 보세요.</p></div>
 <main>
 <section id="box" aria-label="지금 노래">
 <div id="now"><img id="cover" alt=""><div><p id="state" role="status">노래를 불러오는 중이에요</p><h2 id="title"></h2>
