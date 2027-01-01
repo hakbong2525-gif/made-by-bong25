@@ -39,17 +39,5 @@ window.ROOMS = [
     { img: 'gyul/sleepy', title: '졸린 퐁당귤', cap: '잠옷 모자를 쓰고 별 인형을 안고 꾸벅꾸벅 졸아요.', raw: true },
     { img: 'gyul/sorry', title: '미안한 퐁당귤', cap: '식은땀을 흘리며 꾸벅 고개를 숙여요.', raw: true },
     { img: 'gyul/ttukttak', title: '뚝딱 퐁당귤', cap: '안전모를 쓰고 공구를 들고 뚝딱뚝딱 고쳐요.', raw: true }
-  ]},
-  { id: 'covers', no: '제5전시실', name: '노래 표지 그림', intro: '나만의 음악상자에 담긴 노래마다 그린 표지 그림이에요.', works: [
-    { img: 'cover/01', title: '만덕의 봄', cap: '바닷가 바위 위에 놓인 흰 쌀밥 한 그릇, 나눔의 마음을 담았어요.', thumb: true },
-    { img: 'cover/03', title: '바다를 건넌 봄', cap: '꽃잎 날리는 옛 돌문 너머로 먹빛 산이 이어져요.', thumb: true },
-    { img: 'cover/04', title: '봄이 가기 전에', cap: '꽃잎이 소복이 내려앉은 낡은 나무 벤치예요.', thumb: true },
-    { img: 'cover/05', title: '제주 바람에 다정한 노래', cap: '바다가 보이는 돌담길 위에 오래된 카메라가 놓였어요.', thumb: true },
-    { img: 'cover/06', title: '겨울비 전날', cap: '거센 파도 앞 돌담 너머로 귤나무가 바람에 휘어져요.', thumb: true },
-    { img: 'cover/07', title: '다 네 덕분이야', cap: '하얀 커튼이 날리는 창가로 초록 정원이 보여요.', thumb: true },
-    { img: 'cover/08', title: 'My Bus', cap: '눈앞에서 떠나가는 주황 버스를 만화처럼 그렸어요.', thumb: true },
-    { img: 'cover/09', title: '아닌척', cap: '증거 봉투에 담긴 분홍 수갑, 장난스러운 수수께끼예요.', thumb: true },
-    { img: 'cover/10', title: '원투쓰리', cap: '고운 모래 위에 남은 발자국 하나, 한 걸음 내딛는 순간이에요.', thumb: true },
-    { img: 'cover/12', title: '출근길', cap: '얼음 가득한 아이스커피 한 잔으로 하루를 시작해요.', thumb: true }
   ]}
 ];
