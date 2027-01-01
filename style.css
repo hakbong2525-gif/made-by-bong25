@@ -224,7 +224,5 @@ footer.hasmap{min-height:170px;padding-right:620px}footer .maps{position:absolut
 @media(min-width:700px){#map.wide.on .zbox img{width:min(2400px,230vh)}}
 @media(max-width:980px){footer.hasmap{min-height:0;padding-right:0}footer .maps{position:static;flex-wrap:wrap;margin:0 0 16px}}
 @media(max-width:640px){footer .maps{flex-direction:column}footer .mapb{width:100%}.mapb img{width:72px;height:96px}.mapw img{width:137px}}
-/* 내가 만든 게임: 컴퓨터 4칸, 태블릿 2칸, 휴대전화 1칸 */
-@media(min-width:1001px){.games{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}.game .gt{padding:12px 14px 16px;gap:6px}.game h2{font-size:22px}.game p{font-size:15px;line-height:1.55}.game .play{padding:8px 14px;font-size:16px}.game .wip{width:72px;right:8px;bottom:6px}}
+/* 내가 만든 게임: 컴퓨터 3칸, 태블릿 2칸, 휴대전화 1칸 */
 @media(min-width:641px) and (max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1001px) and (max-width:1400px){.big .games{grid-template-columns:repeat(3,minmax(0,1fr))}}
