@@ -73,6 +73,14 @@
 <div id="link" hidden><button id="linkX" aria-label="닫기">×</button><div id="qr"></div><div><b>폰으로 찍으면<br>조종기가 돼요</b><span id="room"></span><span>키보드로도 할 수 있어요</span></div></div>
 <div id="linked" hidden>폰 조종기 연결됨</div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+// 폰·태블릿(손가락으로 누르는 화면)이면 화면 단추를 보이고 키보드 안내를 숨긴다. 주소 끝에 ?touch 를 붙이면 컴퓨터에서도 보인다
+(function () {
+  var on = function () { document.body.classList.add('touch'); };
+  if (matchMedia('(pointer: coarse)').matches || /[?&]touch\b/.test(location.search)) on();
+  addEventListener('touchstart', on, { once: true, passive: true });
+})();
+</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -602,10 +610,7 @@ function action() {
 }
 
 // ===== 폰·태블릿: 화면 단추. 화살표 단추는 누르고 있는 동안 키보드 화살표를 누른 것과 같다 =====
-const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch\b/.test(location.search);
-const setTouch = () => document.body.classList.add('touch');
-if (TOUCH) setTouch();
-addEventListener('touchstart', setTouch, { once: true, passive: true });
+// (화면 단추를 보일지는 위쪽 작은 스크립트가 정한다)
 for (const b of document.querySelectorAll('#touch [data-key]')) {
   const code = b.dataset.key;
   const up = () => { held.delete(code); b.classList.remove('on'); };
